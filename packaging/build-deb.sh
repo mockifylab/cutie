@@ -137,6 +137,12 @@ mapfile -t LINKED < <(printf '%s\n' "${PROGRAMS[@]/#/$ROOT/usr/bin/}")
 [ "$SETTINGS" = 1 ] && LINKED+=("$ROOT/usr/bin/cutie-settings")
 DEPENDS="$(cd "$WORK/shlibs" && dpkg-shlibdeps -O --warnings=0 "${LINKED[@]}" |
     sed -n 's/^shlibs:Depends=//p')"
+# The toolkit is a nightly: its version is a timestamp, and the one on the build machine is almost
+# never the one on the machine installing this. dpkg-shlibdeps names the newest version it can see in
+# the apt lists rather than the one that was linked against, which produces a package nobody on an
+# older image can install. The ABI the window uses — Window, WindowHeader, the widgets, sd_bus
+# wrappers — is the same across them, so the dependency says which package, not which day.
+DEPENDS="$(printf '%s' "$DEPENDS" | sed -e 's/cutefish-toolkit ([^)]*)/cutefish-toolkit/')"
 if [ "$SETTINGS" = 1 ] && [ "${DEPENDS#*cutefish-toolkit}" = "$DEPENDS" ]; then
     TOOLKIT_DEP=", cutefish-toolkit"
 fi

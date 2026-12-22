@@ -290,7 +290,7 @@ dependencies = [
 
 [[package]]
 name = "cutie-assistant"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -298,7 +298,7 @@ dependencies = [
 
 [[package]]
 name = "cutie-core"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -306,7 +306,7 @@ dependencies = [
 
 [[package]]
 name = "cutie-daemon"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "anyhow",
  "cutie-assistant",
@@ -334,7 +334,7 @@ dependencies = [
 
 [[package]]
 name = "cutie-shelf"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "env_logger",
  "gdk4-x11",
@@ -347,7 +347,7 @@ dependencies = [
 
 [[package]]
 name = "cutie-ui"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "anyhow",
  "cutie-core",
@@ -358,7 +358,7 @@ dependencies = [
 
 [[package]]
 name = "cutie-whisper"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "cutie-core",
  "libc",
@@ -368,7 +368,7 @@ dependencies = [
 
 [[package]]
 name = "cutie-windows"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "cutie-assistant",
  "cutie-core",

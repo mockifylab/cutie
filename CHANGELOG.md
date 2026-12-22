@@ -11,6 +11,17 @@ the foot of this file; the fork's versions start again at 1.0.0 because its rele
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-22
+
+### Fixed
+
+- **The .deb could not be installed on an older Cutefish OS image.** `dpkg-shlibdeps` names the newest
+  `cutefish-toolkit` it can see in the apt lists rather than the one the binary was linked against, and
+  the toolkit's version is a nightly timestamp — so 1.0.1 asked for `cutefish-toolkit (>= 1.0~git2026…)`
+  and apt refused, on the build machine included. The dependency now names the package, not the day: the
+  window uses `Window`, `WindowHeader`, the widgets and the `sd_bus` wrappers, which are the same across
+  nightlies.
+
 ## [1.0.1] - 2026-12-22
 
 The release that makes an installed Cutie open, and gives it a window of its own.
@@ -23,6 +34,10 @@ The release that makes an installed Cutie open, and gives it a window of its own
   the outside, like an app that would not start. It now activates `org.cutefish.Cutie` over the bus
   first, and says plainly when the half that is missing is the one drawn by the compositor.
   `cutie-ui --status` names what answers, and with which process id.
+- **The notch's gear could freeze the desktop.** `showSettings` asked the bus for the window
+  synchronously; with no window running, the bus starts one, and the compositor's event loop — which is
+  every window's — waited for it, up to the bus's 25-second timeout. The call is asynchronous now, with
+  its reply kept in the component, and the island's own page still answers when the window cannot start.
 - **A row's detail line read a string it had already moved**, so the first row of every page could show
   nothing where its explanation belongs.
 
@@ -116,6 +131,7 @@ Xwayland. All of it, with what is verified, is written down in [docs/cutefish.md
 
 <!-- Links -->
 
-[Unreleased]: https://github.com/mockifylab/cutie/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/mockifylab/cutie/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/mockifylab/cutie/releases/tag/v1.0.2
 [1.0.1]: https://github.com/mockifylab/cutie/releases/tag/v1.0.1
 [1.0.0]: https://github.com/mockifylab/cutie/releases/tag/v1.0.0

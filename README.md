@@ -67,7 +67,7 @@ for the long version of those pages.
 ## Install
 
 ```sh
-sudo apt install ./dist/cutie_1.0.1_amd64.deb   # or the same file, from the Releases page
+sudo apt install ./dist/cutie_1.0.2_amd64.deb   # or the same file, from the Releases page
 ```
 
 The [latest release](https://github.com/mockifylab/cutie/releases/latest) carries that .deb, the

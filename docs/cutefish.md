@@ -100,6 +100,16 @@ The tree there was rebranded along with the rest, so the parity assertion compar
   desktop entries, Inter, the icon, and the docs under `/usr/share/doc/cutie`
 - the panel compiles and links into a real `cutefish-compositor` build (release tree, all 177 targets,
   no duplicate symbols in `cutefish::shell`), including the `ShowSettings` call the gear makes
+- the panel runs: the same binary, started with `--no-drm --headless-outputs 1` on a private bus and a
+  private home, maps the notch as `outer 810,0 300x32` on a 1920-wide output — Isle's resting box,
+  centred — and answers its interface: `Open` false→true, `Tab` home→media, `Mode` glass→black,
+  `Notify` accepted. `--no-drm` skips the shell's D-Bus service registrations, so nothing there can
+  reach the real session; what it cannot do is show pixels, because the capture service is one of the
+  things that mode does not start
+- the update path reached a real release: the installed 1.0.0 daemon, asked over the bus by a caller
+  holding `org.cutefish.CutieSettings`, went `up-to-date` → `available 1.0.1`, downloaded
+  `cutie_1.0.1_amd64.deb` to `~/.cache/cutie/updates` with `Progress` climbing to 100 and reached
+  `ready`, and the file's SHA-256 equals the `SHA256SUMS` attached to the release
 - `.github/workflows/build.yml` ran green on Debian 13 (Trixie) for v1.0.0: format, `clippy -D warnings`,
   the tests then numbered, then `cutie_1.0.0_amd64.deb`, `cutie-1.0.0-source.tar.gz` and their
   `SHA256SUMS` as one artifact
