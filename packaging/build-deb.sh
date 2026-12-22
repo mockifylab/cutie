@@ -85,9 +85,10 @@ Source: https://github.com/mockifylab/cutie
 Files: *
 Copyright: 2026 zickrian and Cutie contributors
 License: GPL-3.0-or-later
- Cutie is a fork of Cutie, rebranded and ported to Cutefish OS. Cutie's author remains
- the copyright holder of the code he wrote, which this package carries unchanged in
- its headers; see the Source line for the upstream project.
+ Cutie is a fork of Isle, by zickrian (https://github.com/zickrian/isle), rebranded
+ and ported to Cutefish OS. Isle's author remains the copyright holder of the code
+ he wrote, which this package carries with his headers intact; the fork adds the
+ Cutefish port, its shell panel and its packaging.
  On Debian systems, the full text of GPL-3.0-or-later is in /usr/share/common-licenses/GPL-3.
 
 Files: usr/share/fonts/truetype/cutie/*
@@ -108,7 +109,7 @@ cat > "$ROOT/DEBIAN/control" <<EOF
 Package: cutie
 Version: $VERSION
 Architecture: $ARCH
-Maintainer: Cutie contributors <maintainer@localhost>
+Maintainer: Cutie contributors <mockifylab@users.noreply.github.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$ROOT" | cut -f1)
 Depends: $DEPENDS, dbus-user-session | default-dbus-session-bus, cutefish-compositor
 Section: utils
