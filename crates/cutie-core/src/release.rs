@@ -17,6 +17,50 @@ pub fn download_url(version: &str, package: &str) -> String {
     format!("https://github.com/{GITHUB_REPO}/releases/download/v{version}/{package}")
 }
 
+/// The file a release carries with the SHA-256 of every package in it, as the release workflow
+/// writes it (`(cd dist && sha256sum …)`). An updater that installs as root trusts nothing else.
+pub const SUMS: &str = "SHA256SUMS";
+
+/// Whether `version` ("1.10.0") is a plain three-part number, as this project's tags are
+/// ("windows-v1.8.0" and "v1.8" are not).
+fn numbered(version: &str) -> bool {
+    version.split('.').count() == 3
+        && version
+            .split('.')
+            .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Whether `name` is a package this project would have built: `cutie_1.0.0_amd64.deb`. The
+/// installer run as root checks its argument against this, so a stray path is never fed to dpkg.
+pub fn looks_like_package(name: &str) -> bool {
+    let Some(stem) = name
+        .strip_prefix("cutie_")
+        .and_then(|rest| rest.strip_suffix(".deb"))
+    else {
+        return false;
+    };
+    let Some((version, arch)) = stem.rsplit_once('_') else {
+        return false;
+    };
+    numbered(version)
+        && !arch.is_empty()
+        && arch
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
+}
+
+/// The 64 hex digits `name`'s line holds in a `SHA256SUMS` file, as `sha256sum` writes them
+/// (`<digest>  <file>`, the file prefixed with `*` for binary mode); `None` when the list does not
+/// name it or its digest is malformed.
+pub fn checksum(sums: &str, name: &str) -> Option<String> {
+    sums.lines().find_map(|line| {
+        let (digest, file) = line.split_once(char::is_whitespace)?;
+        let file = file.trim_start_matches([' ', '*']);
+        (file == name && digest.len() == 64 && digest.bytes().all(|byte| byte.is_ascii_hexdigit()))
+            .then(|| digest.to_ascii_lowercase())
+    })
+}
+
 /// A system Cutie runs on, as its packages are named.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Platform {
@@ -70,12 +114,8 @@ pub fn newest(releases: &[Release], platform: Platform) -> Option<String> {
             return None;
         }
         let version = release.tag_name.strip_prefix('v')?;
-        let numbered = version.split('.').count() == 3
-            && version
-                .split('.')
-                .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()));
         let package = platform.package(version);
-        (numbered && release.assets.iter().any(|asset| asset.name == package))
+        (numbered(version) && release.assets.iter().any(|asset| asset.name == package))
             .then(|| version.to_owned())
     })
 }
@@ -213,5 +253,48 @@ mod tests {
         // The .deb is named with Debian's architecture, not the kernel's.
         let arm = Platform::Linux { arch: "aarch64" };
         assert_eq!(arm.package("1.8.0"), "cutie_1.8.0_arm64.deb");
+    }
+
+    #[test]
+    fn only_this_projects_own_packages_look_like_packages() {
+        assert!(looks_like_package("cutie_1.0.0_amd64.deb"));
+        assert!(looks_like_package("cutie_10.0.0_arm64.deb"));
+        // Not ours at all: another project's, an unfinished version, a stray suffix, a path.
+        assert!(!looks_like_package("cutie_1.0_amd64.deb"));
+        assert!(!looks_like_package("cutie_1.0.0.deb"));
+        assert!(!looks_like_package("cutie_1.0.0_amd64.deb.tmp"));
+        assert!(!looks_like_package("cutie_1.0.0_amd64/../evil.deb"));
+        assert!(!looks_like_package("/tmp/cutie_1.0.0_amd64.deb"));
+        assert!(!looks_like_package("isle_1.0.0_amd64.deb"));
+        assert!(!looks_like_package(""));
+    }
+
+    #[test]
+    fn a_release_sums_name_each_package_it_ships() {
+        let deb = "a".repeat(63) + "1";
+        let source = "b".repeat(63) + "2";
+        let sums = format!("{deb}  cutie_1.0.0_amd64.deb\n{source} *cutie-1.0.0-source.tar.gz\n");
+        assert_eq!(
+            checksum(&sums, "cutie_1.0.0_amd64.deb").as_deref(),
+            Some(deb.as_str())
+        );
+        // Binary-mode markers and the double space sha256sum writes are both tolerated.
+        assert_eq!(
+            checksum(&sums, "cutie-1.0.0-source.tar.gz").as_deref(),
+            Some(source.as_str())
+        );
+        assert_eq!(checksum(&sums, "SHA256SUMS"), None);
+        // Something too short to be a digest is not read as one either.
+        assert_eq!(
+            checksum("3f3f  cutie_1.0.0_amd64.deb", "cutie_1.0.0_amd64.deb"),
+            None
+        );
+        assert_eq!(checksum("", "SHA256SUMS"), None);
+    }
+
+    #[test]
+    fn the_sums_file_is_the_name_the_workflow_writes() {
+        // packaging/build-deb.sh and .github/workflows/build.yml both write dist/SHA256SUMS.
+        assert_eq!(SUMS, "SHA256SUMS");
     }
 }

@@ -2,8 +2,9 @@
 // Copyright (C) 2026 zickrian
 
 //! `cutie-ui`: the command the desktop file and the keyboard run. The notch itself is drawn by the
-//! panel built into cutefish-compositor, so this only speaks to that panel over D-Bus — it holds no
-//! state, and starts nothing. Names come from cutie-core, so a rename lands in one place.
+//! panel built into cutefish-compositor, so this only speaks to that panel over D-Bus — except that
+//! `--activate`, which the session runs at login, first asks the bus to start `cutied`. It holds no
+//! state of its own. Names come from cutie-core, so a rename lands in one place.
 
 use anyhow::{Context, Result, bail};
 use cutie_core::shell;
@@ -12,16 +13,17 @@ use zbus::Connection;
 const HELP: &str = "cutie-ui: ask the Cutie notch in the Cutefish shell to do something
 
 Usage: cutie-ui [--activate | --open | --close | --settings | --tab NAME | --status | --version | --help]
-  --activate     show the notch if the shell hid it
+  --activate     start cutied and show the notch, as the session's autostart entry does
   --open         expand it, as a hover or Super+I would
   --close        collapse it back to the resting pill
-  --settings     open its settings page
+  --settings     open the settings window, starting it when it is not running
   --tab NAME     jump to a tab: home, media, notifications, calendar, timer, clipboard,
                  shelf, devices, usage, system, assistant
   --status       say which of cutied and the panel answer on the session bus
   --version      print the version
 
-Nothing here starts the notch: it appears when cutefish-compositor starts with Cutie built in.";
+Only --activate starts anything, and only the daemon. The notch is drawn by cutefish-compositor: it
+appears when that is built with Cutie's panel in (shell-panel/), not from here.";
 
 /// What the command line asked for. Parsed apart from the bus work so it can be tested without one.
 #[derive(Debug, PartialEq, Eq)]
@@ -88,11 +90,91 @@ async fn run() -> Result<()> {
             Ok(())
         }
         Command::Status => status().await,
-        Command::Activate => call(shell::ui::SHOW, &()).await,
+        Command::Activate => activate().await,
         Command::Open(open) => call(shell::ui::SET_OPEN, &(open,)).await,
-        Command::Settings => call(shell::ui::SHOW_SETTINGS, &()).await,
+        Command::Settings => settings().await,
         Command::Tab(tab) => call(shell::ui::FOCUS_TAB, &(&tab,)).await,
     }
+}
+
+/// What the session's autostart entry runs: bring `cutied` up, and ask the shell for its notch.
+///
+/// Starting the daemon is the part that must not be skipped. Until now `cutie-ui` began by looking
+/// for the panel and gave up without it, so a session whose compositor was built without Cutie had
+/// no daemon either: no media tracking, no notifications, no update check — and the .deb installed
+/// looked, from the outside, like an app that would not open.
+async fn activate() -> Result<()> {
+    let connection = Connection::session().await.context("no session bus")?;
+    start_service(&connection, shell::DAEMON_BUS).await?;
+    if owner(&connection, shell::UI_BUS).await?.is_none() {
+        println!(
+            "cutied is running. The notch itself is drawn by cutefish-compositor, and this session's \
+             build has no Cutie panel in it (cutie-ui --status shows what answers)."
+        );
+        return Ok(());
+    }
+    show(&connection, shell::ui::SHOW, &()).await
+}
+
+/// Asks the bus to start `name`, which its activation file answers with the program itself; already
+/// running counts as success, since that is what the ask was for.
+async fn start_service(connection: &Connection, name: &str) -> Result<()> {
+    let dbus = zbus::fdo::DBusProxy::builder(connection)
+        .cache_properties(zbus::proxy::CacheProperties::No)
+        .build()
+        .await
+        .context("the session bus would not talk")?;
+    // Both names are well-known by construction; a rename in cutie-core has to still parse here.
+    let wanted: zbus::names::WellKnownName = name
+        .try_into()
+        .with_context(|| format!("{name} is not a well-known bus name"))?;
+    match dbus.start_service_by_name(wanted, 0).await {
+        Ok(_) => Ok(()),
+        // The package's activation file is missing: this program was never installed here.
+        Err(zbus::fdo::Error::FileNotFound(_)) | Err(zbus::fdo::Error::ServiceUnknown(_)) => {
+            anyhow::bail!(
+                "{name} is not on the session bus and nothing can start it: install the Cutie \
+                 package (its programs are activated by /usr/share/dbus-1/services)"
+            )
+        }
+        Err(err) => Err(err).with_context(|| format!("{name} would not start")),
+    }
+}
+
+/// The settings window: raise the one that is already open, or have the bus start it. Deliberately not
+/// a call on the panel — a session whose compositor has no Cutie panel still has settings, and the
+/// window is where an update is asked for.
+async fn settings() -> Result<()> {
+    let connection = Connection::session().await.context("no session bus")?;
+    if owner(&connection, shell::SETTINGS_BUS).await?.is_some() {
+        let proxy = zbus::Proxy::new(
+            &connection,
+            shell::SETTINGS_BUS,
+            shell::SETTINGS_PATH,
+            shell::SETTINGS_INTERFACE,
+        )
+        .await?;
+        return proxy
+            .call::<_, _, ()>("Raise", &())
+            .await
+            .context("the settings window would not raise");
+    }
+    start_service(&connection, shell::SETTINGS_BUS).await
+}
+
+/// `Show` on the panel, whose owner the caller has just checked for.
+async fn show(connection: &Connection, method: &str, body: &()) -> Result<()> {
+    let proxy = zbus::Proxy::new(
+        connection,
+        shell::UI_BUS,
+        shell::UI_PATH,
+        shell::UI_INTERFACE,
+    )
+    .await?;
+    proxy
+        .call::<_, _, ()>(method, body)
+        .await
+        .with_context(|| format!("the panel refused {method}"))
 }
 
 /// The panel's proxy, or a plain word about the shell not having it. Reaching a name nobody owns is

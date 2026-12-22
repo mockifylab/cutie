@@ -8,9 +8,11 @@ milliseconds unless the name says `_us` (microseconds).
 
 Methods that read what the user copied (`Clipboard1.GetText` and `Search`), steer the
 assistant (every `Assistant1` method but `ClearChat`), answer an AI agent
-(`Agents1.Resolve` and `SetPresent`), change an AI's settings (`Agents1.SetHooked`) or share
-with a phone (`Share1.Start`, `Stop` and `Answer`) answer GNOME Shell only, where the extension runs; any other caller gets
-`org.freedesktop.DBus.Error.AccessDenied`.
+(`Agents1.Resolve` and `SetPresent`), change an AI's settings (`Agents1.SetHooked`), share
+with a phone (`Share1.Start`, `Stop` and `Answer`) or ask for an update (every
+`Updates1` verb) answer the desktop's own programs only — the notch panel in
+cutefish-compositor and `cutie-settings`, identified by the bus name each owns, as the next
+section explains. Any other caller gets `org.freedesktop.DBus.Error.AccessDenied`.
 
 `cutied --version`, `cutied --doctor` (what works: the service, speech
 recognition, each AI's install and sign-in, and whether its alerts are on) and
@@ -376,14 +378,58 @@ its last argument, is `done`, with the first line of
 `last-assistant-message`. It calls `Report` with a one-second limit and
 without starting cutied, prints nothing and always exits 0.
 
-## org.cutefish.Cutie.Updates1
+## Who the desktop's own programs are
 
-Whether a newer Cutie is out: GitHub's latest release, looked up at most once a day while enabled.
+Three programs speak to `cutied`, and it tells them apart by the bus name each one owns. A name is
+given to one process by the bus and no two can hold it, so on a session bus it is as good an identity
+as there is; `crates/cutie-daemon/src/caller.rs` keeps the list.
+
+| Name | Object | Interface | Held by |
+|---|---|---|---|
+| `org.cutefish.CutieUi` | `/org/cutefish/Cutie/Ui` | `org.cutefish.Cutie.Ui1` | the notch panel built into cutefish-compositor |
+| `org.cutefish.CutieSettings` | `/org/cutefish/Cutie/Settings` | `org.cutefish.Cutie.Settings1` | `cutie-settings` |
+| `org.cutefish.Cutie.ShelfWindow` | `/org/cutefish/Cutie/ShelfWindow` | `org.cutefish.Cutie.ShelfWindow1` | `cutie-shelf` |
+
+The names are in one Rust module (`cutie-core`'s `shell`) and mirrored as literals in the panel and
+the window, because a rename has to land in all three at once.
+
+## org.cutefish.CutieSettings
+
+Served by `cutie-settings` (not `cutied`), at `/org/cutefish/Cutie/Settings`. The window is
+D-Bus-activatable through `data/org.cutefish.CutieSettings.service`, which is how `cutie-ui
+--settings`, the desktop entry and the notch's gear all mean one thing: ask the bus for the name.
 
 | Member | Signature | |
 |---|---|---|
-| `SetEnabled(b enabled)` | | Look, or not (Settings → New versions); off until set. |
-| `Latest` | `s` | The latest release's version (`0.8.0`) when it is newer than this cutied; empty otherwise. |
+| `Raise()` | | Show the window that is already running. |
+
+A second copy finds the name taken, asks the first to raise itself and exits, so clicking the entry
+twice brings one window forward rather than opening two.
+
+## org.cutefish.Cutie.Updates1
+
+Whether a newer Cutie is out: GitHub's latest release, looked up at most once a day while enabled,
+fetched to `~/.cache/cutie/updates` with its SHA-256 checked against the digest that release publishes,
+and installed through polkit. The settings window asks for each step; the work happens in this task,
+so a download never holds the interface's lock.
+
+| Member | Signature | |
+|---|---|---|
+| `SetEnabled(b enabled)` | | Look, or not (Settings → Check for new versions). Where the switch was left is remembered across restarts. |
+| `Check()` | | Look now, whatever the day's schedule says. |
+| `Download()` | | Fetch the newer release's package. Watch `Progress`, then `State`. |
+| `Install()` | | Install the fetched package: polkit asks the user first, then cutied restarts itself into the new one. |
+| `Enabled` | `b` | Where the switch stands. |
+| `Latest` | `s` | The latest release's version (`1.1.0`) when it is newer than this cutied; empty otherwise. |
+| `Local` | `s` | This cutied's own version, which is what an update is measured against. |
+| `State` | `s` | One of `off`, `checking`, `up-to-date`, `available`, `downloading`, `ready`, `installing`, `installed`, `failed`. |
+| `Progress` | `u` | Whole percent of the download; 99 until the digest has been checked, 100 once it has. |
+| `Package` | `s` | The downloaded file's path; empty until `State` is `ready`. |
+| `Error` | `s` | Why the last look, fetch or install failed; empty when nothing has failed since. |
+
+All four verbs answer `org.freedesktop.DBus.Error.AccessDenied` unless the caller owns one of the two
+names above: anything on the session bus could otherwise raise a polkit prompt at the user, or switch
+the daily check off and leave Cutie unpatched.
 
 ## org.cutefish.Cutie.System1
 

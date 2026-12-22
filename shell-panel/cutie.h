@@ -160,6 +160,8 @@ private:
     std::unique_ptr<base::dbus::Proxy> m_mediaProxy;
     base::dbus::Match m_mediaChanged;
     base::dbus::NameWatch m_daemonWatch;
+    // The `Raise` the gear sends, kept alive for as long as it is unanswered; the call owns its reply.
+    base::dbus::PendingCall m_settingsCall;
     std::unique_ptr<base::Settings> m_settings;
     base::Timer m_clock;
     base::Subscription m_outputsChanged;

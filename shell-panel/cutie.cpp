@@ -32,25 +32,41 @@ constexpr const char *kMediaInterface = "org.cutefish.Cutie.Media1";
 constexpr const char *kUiBus = "org.cutefish.CutieUi";
 constexpr const char *kUiPath = "/org/cutefish/Cutie/Ui";
 constexpr const char *kUiInterface = "org.cutefish.Cutie.Ui1";
+// The settings window, its own program with its own name — which is also what lets it through the
+// daemon's gate, where the panel's name would not be enough.
+constexpr const char *kSettingsBus = "org.cutefish.CutieSettings";
+constexpr const char *kSettingsPath = "/org/cutefish/Cutie/Settings";
+constexpr const char *kSettingsInterface = "org.cutefish.Cutie.Settings1";
 
 // The menu bar's height: the notch hangs from the screen's top edge through it, so what it says at
 // rest sits where the bar's own text does.
 constexpr double kBarHeight = 28;
+
+// Isle's own numbers, taken from the extension rather than judged off a picture: the closed island is
+// the notch's 32, with a 16 corner and a 10 shoulder (controller.js PILL_HEIGHT, notch-depth,
+// COMPACT_RADIUS, COMPACT_SHOULDER); open it is 600 wide, its header in those same 32, its page 150
+// and 20 clear of the bottom (expanded.js EXPANDED_WIDTH, PAGE_HEIGHT, BOTTOM_PADDING); open corners
+// are 32 with a 22 shoulder (EXPANDED_RADIUS, EXPANDED_SHOULDER).
 constexpr double kRestWidth = 300;
-constexpr double kRestHeight = kBarHeight + 16;
-constexpr double kOpenWidth = 660;
-constexpr double kOpenHeight = 268;
+constexpr double kRestHeight = 32;
+constexpr double kOpenWidth = 600;
+constexpr double kPageHeight = 150;
+constexpr double kPageBottom = 20;
+constexpr double kOpenHeight = kRestHeight + kPageHeight + kPageBottom;
 
-// The concave flare into the screen's top edge, and the island's lower corners.
-constexpr double kEar = 13;
-constexpr double kBottomRadius = 17;
+// The concave flare into the screen's top edge, and the island's lower corners: both grow with the
+// island, which is what makes the open one read as the notch grown rather than a card below it.
+constexpr double kEarRest = 10;
+constexpr double kEarOpen = 22;
+constexpr double kRadiusRest = 16;
+constexpr double kRadiusOpen = 32;
 
-// The island's own grid.
+// The island's own grid. The tabs sit in the notch's 32, as Isle's do in the bar's.
 constexpr double kPadX = 20;
-constexpr double kStripY = 14;
 constexpr double kStripHeight = 26;
-constexpr double kBodyTop = kStripY + kStripHeight + 16;
-constexpr double kPillInset = kEar + 14;
+constexpr double kStripY = (kRestHeight - kStripHeight) / 2;
+constexpr double kBodyTop = kRestHeight;
+constexpr double kPillInset = kEarRest + 14;
 constexpr double kPillTimeWidth = 58;
 
 constexpr int kKeptAlerts = 12;
@@ -128,10 +144,12 @@ CutieView::Metrics CutieView::metricsFor(double share)
     metrics.share = t;
     metrics.width = kRestWidth + (kOpenWidth - kRestWidth) * t;
     metrics.height = kRestHeight + (kOpenHeight - kRestHeight) * t;
-    // The ears are most of the pill's height at rest and shrink as the island grows, so the flare
-    // stays a shoulder rather than a long sweep down the side of an open island.
-    metrics.ear = std::min(kEar, metrics.height * 0.34);
-    metrics.radius = std::clamp(kBottomRadius, 12.0, metrics.height - metrics.ear - 1);
+    // Isle springs the corners too, not just the box: the flare widens and the lower corners round off
+    // as it opens. Each is clamped to what the island's own height can carry, which only bites in the
+    // first frames of the morph.
+    metrics.ear = std::min(kEarRest + (kEarOpen - kEarRest) * t, metrics.height * 0.34);
+    metrics.radius = std::clamp(kRadiusRest + (kRadiusOpen - kRadiusRest) * t, 12.0,
+                                metrics.height - metrics.ear - 1);
     return metrics;
 }
 
@@ -407,11 +425,13 @@ Cutie::Cutie(Shell *shell, std::string shellConfig)
     : m_shell(shell)
     , m_settings(shellConfig.empty() ? nullptr : std::make_unique<base::Settings>(std::move(shellConfig)))
 {
-    // Critically damped, so the island arrives without bouncing and settles within the frames it is
-    // given. Opening is the quicker of the two: a hover should feel like it answered, not like it
-    // threw something.
-    m_openSpring = PresenceSpring{14.0, 420};
-    m_closeSpring = PresenceSpring{11.0, 520};
+    // Isle's island moves on one spring both ways, `{stiffness: 155, damping: 25}` (spring.js), which
+    // is a damping ratio of 1.004 — critically damped, no overshoot — and an angular frequency of
+    // √155 ≈ 12.4 per second, which is what `PresenceSpring`'s first field wants. The second is how
+    // long it is left to run: Isle stops once it is within a quarter pixel, which for this 170 px of
+    // travel is ~0.74 s. Same both ways, as in Isle; a hover answers as quickly as it releases.
+    m_openSpring = PresenceSpring{12.4, 740};
+    m_closeSpring = PresenceSpring{12.4, 740};
     m_glass = !m_settings || m_settings->boolValue("Cutie/Glass", true);
 
     buildWindow();
@@ -684,10 +704,26 @@ void Cutie::focusTab(const std::string &tab)
 
 void Cutie::showSettings()
 {
-    // 1.0 has no settings window: the island opens on its status page, which says what the notch can
-    // see, and its material is Cutie/Glass in shell.conf (or `SetMode` on the bus).
-    focusTab("home");
-    CF_INFO(cfCutie) << "No settings page yet; the notch's material is Cutie/Glass in shell.conf";
+    // The settings window answers to its own name, `org.cutefish.CutieSettings`, which is also what
+    // lets it through the daemon's gate. The compositor runs no program of its own: the name is
+    // D-Bus-activatable, so `Raise` either shows the window that exists or has the bus start one.
+    base::dbus::Connection *bus = m_shell ? m_shell->bus() : nullptr;
+    if (!bus) {
+        focusTab("home");
+        return;
+    }
+    // Async, and the one slot kept in a member: this thread runs the whole desktop's event loop, and a
+    // call that waits for a process the bus has just started waits for however long that takes. The
+    // fallback still happens, only after the answer rather than before the question.
+    base::dbus::Proxy settings(bus, kSettingsBus, kSettingsPath, kSettingsInterface);
+    m_settingsCall = settings.callAsync("Raise", [this](const base::dbus::Reply &reply) {
+        if (!reply.isError())
+            return;
+        // No package, so no activation file: the island's own page says what the notch can see, and its
+        // material is Cutie/Glass in shell.conf (or `SetMode` on the bus).
+        CF_WARNING(cfCutie) << "cutie-settings would not raise: " << reply.error().message;
+        focusTab("home");
+    });
 }
 
 void Cutie::addAlert(CutieAlert alert)

@@ -46,7 +46,9 @@ a component of the compositor too, drawn with the desktop's own glass, and the D
 | | |
 | --- | --- |
 | **`cutied`** | Complete, and the heart of it. All fourteen interfaces of upstream Isle, published on the session bus as `org.cutefish.Cutie`: media with synced lyrics and cover art, notifications and calls, calendar and meetings, a focus timer, reminders, a to-do list, clipboard history with thumbnails, the file shelf with QR phone sharing, app usage, device batteries, system monitor, updates, AI agents and the voice assistant. |
-| **`cutie-ui`** | The command the desktop file and your keyboard run: `--activate`, `--open`, `--close`, `--settings`, `--tab NAME`, `--status`. It holds no state and starts nothing; it speaks to the panel. |
+| **`cutie-ui`** | The command the desktop file and your keyboard run: `--activate`, `--open`, `--close`, `--settings`, `--tab NAME`, `--status`. It holds no state. `--activate` starts `cutied` and asks the shell for its notch; the rest are calls on the panel. |
+| **`cutie-settings`** | The window, and it is Cutefish's own: the desktop's title bar, the desktop's theme, the desktop's widgets, painted with Skia through `cutefish-toolkit` — no Qt, no web view. Three pages: the notch's material, its updates, and what is running. |
+| **In-app updates** | Settings → Updates reads the release, and `cutied` does the work: `Check` asks GitHub, `Download` fetches `cutie_<version>_<arch>.deb` and checks its SHA-256 against the release's own `SHA256SUMS`, `Install` asks polkit and installs as root, then restarts itself into the new version. |
 | **The notch** | Built, not yet shipped. `shell-panel/` is the compositor component — the resting pill with its concave ears, the spring open and close, the blur following the shape, Home, Media and Alerts pages, Pitch Black and glass. It compiles and links into `cutefish-compositor` and needs a rebuild of the desktop to appear on your screen; see [shell-panel/README.md](shell-panel/README.md). |
 | **`cutie-shelf`, `cutie-whisper`** | Ported, optional, and left out of the .deb when the machine lacks GTK 4 or `glslc`. |
 | **`cutie-windows`** | Upstream's native Windows UI, kept in the tree out of the default build as the reference for a non-GNOME port. |
@@ -65,17 +67,18 @@ for the long version of those pages.
 ## Install
 
 ```sh
-sudo apt install ./dist/cutie_1.0.0_amd64.deb   # or the same file, from the Releases page
+sudo apt install ./dist/cutie_1.0.1_amd64.deb   # or the same file, from the Releases page
 ```
 
 The [latest release](https://github.com/mockifylab/cutie/releases/latest) carries that .deb, the
 source archive and their `SHA256SUMS`. `cutied` looks for the .deb by exactly that name when it
 decides a newer version exists, so the file is never renamed.
 
-That puts `cutied` and `cutie-ui` in `/usr/bin`, a systemd user service, two D-Bus activation files,
-an autostart entry limited to `OnlyShowIn=Cutefish;`, the settings launcher, the Inter font and the
-icon. **There is no daemon to start**: D-Bus activation and the session's autostart bring `cutied` up,
-and the notch appears when the compositor draws it.
+That puts `cutied`, `cutie-ui` and `cutie-settings` in `/usr/bin`, a systemd user service, three
+D-Bus activation files, an autostart entry limited to `OnlyShowIn=Cutefish;`, the settings launcher,
+the polkit action the install asks for, the Inter font and the icon. **There is no daemon to start**:
+D-Bus activation and the session's autostart bring `cutied` up, and the notch appears when the
+compositor draws it.
 
 To build the package yourself:
 
@@ -85,7 +88,10 @@ packaging/build-deb.sh           # → dist/cutie_<version>_<arch>.deb
 ```
 
 `build-deb.sh` skips `cutie-shelf` when GTK 4 development files are absent and `cutie-whisper` when
-`cmake`/`glslc` are, so a bare build machine still produces a useful package.
+`cmake`/`glslc` are, so a bare build machine still produces a useful package. `cutie-settings` is the
+one part that is not optional-looking: it needs `cutefish-toolkit`'s headers, and the script says so
+and stops rather than shipping a settings launcher with nothing behind it (`--no-settings` is there for
+a machine that is not a Cutefish one).
 
 ## Using it
 
@@ -95,13 +101,18 @@ cutie-ui --open           # expand it, as a hover would
 cutie-ui --tab media      # jump to a page: home, media, notifications, calendar, timer,
                           #                  clipboard, shelf, devices, usage, system, assistant
 cutie-ui --status         # which of cutied and the panel answer on the session bus
-cutie-ui --settings       # the settings page
+cutie-ui --settings       # the settings window, started if it is not running
 cutied --doctor           # speech, each AI's install and sign-in, and the alert hooks
 cutied --report           # versions, the doctor's findings and recent logs, to paste whole
 ```
 
 Bind `cutie-ui` to a shortcut (Super+I upstream) in the desktop's keyboard settings: the panel takes
 `FocusTab`, so a key can open straight onto a page.
+
+**If nothing appears after installing**, run `cutie-ui --status`: it names which of `cutied` and the
+panel answer on the session bus. `cutied` starting and no notch showing means this session's
+`cutefish-compositor` was built without `shell-panel/` in it — the notch is part of the desktop, not
+of this package, and the settings window opens regardless, because it never goes through the panel.
 
 ## Talking to it
 
@@ -112,11 +123,14 @@ The full contract is [docs/dbus-api.md](docs/dbus-api.md); the names live in one
 | --- | --- |
 | daemon | `org.cutefish.Cutie` at `/org/cutefish/Cutie/Daemon`, interfaces `org.cutefish.Cutie.<Name>1` |
 | shell panel | `org.cutefish.CutieUi` at `/org/cutefish/Cutie/Ui`, interface `org.cutefish.Cutie.Ui1` — `Show`, `SetOpen`, `ShowSettings`, `FocusTab`, `Notify`, `SetMode` |
+| settings window | `org.cutefish.CutieSettings` at `/org/cutefish/Cutie/Settings`, interface `org.cutefish.Cutie.Settings1` — one method, `Raise`, and the name is what the bus activates |
 | file shelf | `org.cutefish.Cutie.ShelfWindow` at `/org/cutefish/Cutie/ShelfWindow` |
 
-Some calls — starting a phone share, handing a command to an AI — are refused unless the caller owns
-`org.cutefish.CutieUi` or `org.cutefish.MenuBar`, so another program on the session cannot masquerade
-as the shell ([crates/cutie-daemon/src/caller.rs](crates/cutie-daemon/src/caller.rs)).
+Some calls — starting a phone share, handing a command to an AI, and every one of the four update
+verbs — are refused unless the caller owns one of the desktop's own names (`org.cutefish.CutieUi`,
+`org.cutefish.MenuBar`, `org.cutefish.CutieSettings`), so another program on the session cannot
+masquerade as the shell or nag you with a polkit prompt
+([crates/cutie-daemon/src/caller.rs](crates/cutie-daemon/src/caller.rs)).
 
 State lives under `~/.local/share/cutie`, settings in `~/.config/cutie`, art and lyrics in
 `~/.cache/cutie`. Nothing leaves the machine except what a feature is for: lyrics and cover art from
@@ -125,10 +139,11 @@ the providers you use, releases from GitHub, and whatever the AI you picked is t
 ## How the notch is drawn
 
 One `ui::Path`, flat along the screen's top edge: out through a concave ear on each side, down the
-sides, around the bottom corners at 17 logical pixels. The window is re-centred from its own width on
-every frame of the spring, so it grows out of the middle of the screen rather than creeping right, and
-the compositor's blur region is recomputed to that same path each frame, so the glass never lags the
-shape. It wears the menu bar's own material from the active look, or Pitch Black when told to, and it
+sides, around the bottom corners — 300×32 resting, 600×202 open, the corners from 16 to 32 and the
+ears from 10 to 22, all of it Isle's own numbers rather than a guess at them. The window is re-centred
+from its own width on every frame of the spring, so it grows out of the middle of the screen rather
+than creeping right, and the compositor's blur region is recomputed to that same path each frame, so
+the glass never lags the shape. It wears the menu bar's own material from the active look, or Pitch Black when told to, and it
 leaves when a fullscreen window has the bar. Details and the wiring steps are in
 [shell-panel/README.md](shell-panel/README.md).
 

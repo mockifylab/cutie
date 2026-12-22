@@ -72,17 +72,39 @@ call (see `crates/cutie-daemon/src/caller.rs`).
 It reads `org.cutefish.Cutie` → `Media1.NowPlaying` (JSON) and follows that name's owner, so the
 island says what it knows the moment cutied arrives or leaves.
 
+`ShowSettings` is the gear's call: it asks the bus for `org.cutefish.CutieSettings`, which either
+raises the window already open or starts one. The window is a separate program, so a session whose
+compositor has no panel in it still has settings — and still has the Updates page, which is where a
+newer Cutie is asked for.
+
 ## The shape
 
+Every number here is Isle's own, read out of its extension's source rather than judged off a picture,
+so the two islands agree to the pixel rather than to the eye.
+
 One closed path, flat on the screen's top edge: horizontal along `y = 0`, out through a concave
-quadratic ear on each side, down the sides, and around the bottom corners with 17 logical pixel
-radii. Quadratics rather than arcs because the sign convention of an arc is exactly how a shoulder
-becomes a bulge.
+quadratic ear on each side, down the sides, and around the bottom corners. Quadratics rather than arcs
+because the sign convention of an arc is exactly how a shoulder becomes a bulge.
+
+| | resting | open |
+|---|---|---|
+| width | 300 | 600 |
+| height | 32 | 202 — the resting 32, a 150 px page, 20 px of padding |
+| bottom corner radius | 16 | 32 |
+| ear | 10 | 22 |
+
+The corners and the ears travel with the box instead of switching when it arrives. Isle springs them
+too, and a radius that jumps at the end of a move is the one thing that reads, immediately, as a copy
+rather than the same object.
 
 The window is re-centred from its own width on every frame of the spring
 (`x = (outputWidth - width) / 2`), never nudged, which is why opening and closing cannot drift to one
-side. The spring is the look's own `GlassPresenceAnimator`, and the blur region is recomputed to the
-same path each frame so the glass edge never lags the shape.
+side. The motion is Isle's spring — `{stiffness: 155, damping: 25}`, which is a damping ratio of 1.004
+(critically damped: it never overshoots) and an angular frequency of √155 ≈ 12.4 per second — run
+through the look's own `GlassPresenceAnimator` for 740 ms, which is how long Isle lets it settle
+before it is within a quarter pixel of where it was going. The same spring both ways, so a hover
+answers as quickly as a release. The blur region is recomputed to the same path each frame so the
+glass edge never lags the shape.
 
 ## Seeing it without rebuilding the desktop
 

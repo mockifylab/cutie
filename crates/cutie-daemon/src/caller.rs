@@ -7,9 +7,13 @@ use zbus::proxy::CacheProperties;
 use zbus::{Connection, fdo};
 
 /// The shell surfaces allowed to drive the methods that draw on screen, start a share, or hand the
-/// assistant a command: the Cutie panel in cutefish-compositor, and the menu bar that shows its
-/// resting state. A new surface that calls these needs its own name here.
-const CALLERS: &[&str] = &["org.cutefish.CutieUi", "org.cutefish.MenuBar"];
+/// assistant a command: the Cutie panel in cutefish-compositor, the menu bar that shows its resting
+/// state, and the settings window. A new surface that calls these needs its own name here.
+const CALLERS: &[&str] = &[
+    cutie_core::shell::UI_BUS,
+    "org.cutefish.MenuBar",
+    cutie_core::shell::SETTINGS_BUS,
+];
 
 /// Refuses the call unless it comes from one of the shell surfaces above.
 pub async fn ui_only(connection: &Connection, header: &Header<'_>) -> fdo::Result<()> {
@@ -61,9 +65,22 @@ mod tests {
 
     #[test]
     fn the_cutie_names_are_the_allowed_callers() {
+        // Spelled out again rather than read from the constants: widening this list — to a window, a
+        // menu bar, anything — has to be a choice made in two files, and one of them is the gate.
+        assert_eq!(
+            CALLERS,
+            [
+                "org.cutefish.CutieUi",
+                "org.cutefish.MenuBar",
+                "org.cutefish.CutieSettings"
+            ]
+        );
+        // The settings window is in because it is where an update is asked for. It is a separate
+        // program with a separate name, never a second owner of the panel's.
+        assert_eq!(CALLERS[2], cutie_core::shell::SETTINGS_BUS);
+        assert_ne!(cutie_core::shell::SETTINGS_BUS, cutie_core::shell::UI_BUS);
         // The panel's name must be distinct from the daemon's own bus name, or every program on the
         // session bus would be authorized by owning it.
-        assert_eq!(CALLERS, ["org.cutefish.CutieUi", "org.cutefish.MenuBar"]);
         assert!(!CALLERS.contains(&crate::BUS_NAME));
     }
 }

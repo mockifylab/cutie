@@ -1,0 +1,45 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 zickrian
+# The root half of Cutie's in-app update, run through pkexec by cutied (see
+# crates/cutie-daemon/src/updates.rs) and allowed by data/org.cutefish.Cutie.install.policy.
+#
+# It installs one thing: the file cutied downloaded to ~/.cache/cutie/updates and checked against the
+# release's SHA256SUMS. Everything below is a guard against that one argument having been changed on
+# the way here — a name we never build, a symlink, or somebody else's file is refused before apt
+# sees it.
+#
+# Usage: cutie-install /home/<user>/.cache/cutie/updates/cutie_<version>_<arch>.deb
+set -eu
+
+die() {
+    echo "cutie-install: $1" >&2
+    exit 2
+}
+
+[ "$(id -u)" = 0 ] || die "must run as root (through pkexec)"
+[ $# = 1 ] || die "one package file, and no more"
+
+file="$1"
+dir="${file%/*}"
+name="${file##*/}"
+
+case "$file" in /*) ;; *) die "not an absolute path: $file" ;; esac
+case "$dir" in /*/.cache/cutie/updates) ;; *) die "not Cutie's download folder: $dir" ;; esac
+echo "$name" | grep -Eq '^cutie_[0-9]+\.[0-9]+\.[0-9]+_[a-z0-9]+\.deb$' ||
+    die "not a package Cutie would have built: $name"
+# The file itself, not a link to something else in that folder's place.
+resolved="$(realpath -e -- "$file")" || die "no such file: $file"
+[ "$resolved" = "$file" ] || die "not a plain file: $file"
+
+# pkexec sets SUDO_UID to whoever was asked; their file is the only one this installs.
+[ -n "${SUDO_UID:-}" ] || die "not started through pkexec"
+[ "$(stat -c %u "$file")" = "$SUDO_UID" ] || die "not the caller's file: $file"
+
+echo "cutie-install: installing $name"
+if command -v apt-get >/dev/null 2>&1; then
+    apt-get install -y "$file"
+else
+    dpkg -i "$file"
+fi
+echo "cutie-install: done"

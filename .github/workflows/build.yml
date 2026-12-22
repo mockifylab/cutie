@@ -29,7 +29,20 @@ jobs:
           export DEBIAN_FRONTEND=noninteractive
           apt-get update
           apt-get install -y --no-install-recommends \
-            ca-certificates curl git unzip file pkg-config build-essential dpkg-dev zlib1g-dev
+            ca-certificates curl git unzip file pkg-config build-essential dpkg-dev zlib1g-dev cmake make
+      # cutie-settings is C++ on the desktop's own widgets, whose headers and CMake config ship in
+      # cutefish-toolkit. Debian 13 does not carry it, so the package comes from Cutefish OS's own
+      # archive — the one a Cutefish machine installs from — checked against the archive's public key
+      # kept in packaging/cutefish-keyring.asc (5F52 7F0C B976 4BA0 AF99 BAE5 F4A4 30BC 9E10 91A7).
+      # Without it the .deb would have no settings window, which is the one part of Cutie a user opens
+      # by hand, so this is required rather than best effort.
+      - name: Install the Cutefish desktop toolkit
+        run: |
+          install -Dm644 packaging/cutefish-keyring.asc /etc/apt/keyrings/cutefish.asc
+          echo 'deb [signed-by=/etc/apt/keyrings/cutefish.asc] https://download.cutefish.org/debian trixie-nightly main' \
+            > /etc/apt/sources.list.d/cutefish.list
+          apt-get update
+          apt-get install -y --no-install-recommends cutefish-toolkit
       # Debian 13's own rustc is older than the workspace's rust-version (1.88: let chains),
       # so the toolchain comes from rustup like it does on a development machine.
       - uses: dtolnay/rust-toolchain@stable

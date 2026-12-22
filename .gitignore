@@ -1,3 +1,4 @@
 /target
 /dist
+/settings/build
 /reference/gnome-extension/schemas/gschemas.compiled

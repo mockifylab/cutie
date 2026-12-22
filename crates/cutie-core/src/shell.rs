@@ -32,6 +32,17 @@ pub mod ui {
     pub const STATE_CHANGED: &str = "StateChanged";
 }
 
+/// The settings window (`cutie-settings`). It owns this name so `cutied` lets it through the same
+/// gate the panel passes: asking to download and install a package is a shell action, not something
+/// any program on the session bus gets to do.
+pub const SETTINGS_BUS: &str = "org.cutefish.CutieSettings";
+
+/// What the window answers on, and the one call anyone may make on it: `Raise` shows the window that
+/// is already running, which is what a second click on the desktop entry, or the notch's gear, means.
+/// The name is D-Bus-activatable, so when nobody owns it the bus starts the program instead.
+pub const SETTINGS_PATH: &str = "/org/cutefish/Cutie/Settings";
+pub const SETTINGS_INTERFACE: &str = "org.cutefish.Cutie.Settings1";
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -42,7 +53,18 @@ mod tests {
         // owning both would let any caller pass as the shell.
         assert_ne!(UI_BUS, DAEMON_BUS);
         assert_ne!(SHELF_BUS, DAEMON_BUS);
-        for name in [DAEMON_BUS, SHELF_BUS, UI_BUS, UI_INTERFACE] {
+        // The settings window is a separate program with the shell's privileges, so it needs a name
+        // of its own rather than borrowing the panel's.
+        assert_ne!(SETTINGS_BUS, DAEMON_BUS);
+        assert_ne!(SETTINGS_BUS, UI_BUS);
+        for name in [
+            DAEMON_BUS,
+            SHELF_BUS,
+            UI_BUS,
+            SETTINGS_BUS,
+            UI_INTERFACE,
+            SETTINGS_INTERFACE,
+        ] {
             assert!(
                 name.starts_with("org.cutefish."),
                 "{name} is not under the Cutefish namespace"
@@ -56,7 +78,7 @@ mod tests {
         // must be absolute and unmangled.
         let tail = UI_INTERFACE.rsplit('.').next().unwrap();
         assert!(tail.starts_with(char::is_uppercase), "{UI_INTERFACE}");
-        for path in [DAEMON_PATH, SHELF_PATH, UI_PATH] {
+        for path in [DAEMON_PATH, SHELF_PATH, UI_PATH, SETTINGS_PATH] {
             assert!(
                 path.starts_with('/') && !path.ends_with('/') && !path.contains("//"),
                 "{path}"
