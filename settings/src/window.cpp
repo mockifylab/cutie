@@ -157,8 +157,10 @@ protected:
 
         const ui::Color ink =
             m_glass ? ui::Color{0x0a, 0x0a, 0x0d}.withAlpha(0.62) : ui::Color{0x00, 0x00, 0x00};
+        // Glass shows the desk through the island, so its own edge can stay quiet; pitch black is the
+        // same colour as the plate behind it, and only the hairline says where the shape is.
         const ui::Color edge = m_glass ? ui::Color::rgb(0xFFFFFF).withAlpha(0.26)
-                                       : ui::Color::rgb(0xFFFFFF).withAlpha(0.10);
+                                       : ui::Color::rgb(0xFFFFFF).withAlpha(0.38);
         const double gap = 24;
         const double left = (plate.width - kPreviewWidth) / 2;
 
