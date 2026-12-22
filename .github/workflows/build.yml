@@ -46,11 +46,16 @@ jobs:
         run: |
           packaging/build-deb.sh
           version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
-          git archive --format=tar.gz --prefix="cutie-${version}/" -o "dist/cutie-${version}-source.tar.gz" HEAD
-          (cd dist && sha256sum cutie_* cutie-*-source.tar.gz > SHA256SUMS)
+          # The source archive is this tree, without what the build made. tar rather than git archive:
+          # inside a container the checkout's .git is not always readable by the step's user.
+          tar --exclude=./target --exclude=./dist --exclude=./.git -czf "dist/cutie-${version}-source.tar.gz" \
+              --transform "s,^\.,cutie-${version}," .
+          tar -tzf "dist/cutie-${version}-source.tar.gz" | grep -q "^cutie-${version}/Cargo.toml$" ||
+            { echo "the source archive is not a tree" >&2; exit 1; }
+          (cd dist && sha256sum "cutie_${version}"_*.deb "cutie-${version}-source.tar.gz" > SHA256SUMS)
           ls -l dist
           dpkg-deb --info "dist/cutie_${version}_$(dpkg --print-architecture).deb"
-          dpkg-deb --contents "dist/cutie_${version}_$(dpkg --print-architecture).deb" | tail -n +2 | awk '{print $NF}'
+          dpkg-deb --contents "dist/cutie_${version}_$(dpkg --print-architecture).deb" | awk 'NR>1{print $NF}'
       - uses: actions/upload-artifact@v7
         with:
           name: cutie-packages
