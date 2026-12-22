@@ -1,0 +1,14 @@
+[package]
+name = "cutie-core"
+description = "Platform-independent state and logic for Cutie"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+# Cutie's hooks in the AIs' JSON settings (agents/hooks.rs), the user's keys kept in their order.
+serde_json = { workspace = true, features = ["preserve_order"] }

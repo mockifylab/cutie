@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 zickrian
+#
+# Cutie's setup as winget installs it (a template: see mockifylab.Cutie.yaml). The setup is Inno Setup's, for the user
+# alone and never as administrator; run quietly it closes a running Cutie, updates it in place and starts it again.
+# Windows 10 from version 2004 (build 19041) and Windows 11, as cutie.iss; x64 only (Windows on Arm runs it as x64).
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
+PackageIdentifier: mockifylab.Cutie
+PackageVersion: __VERSION__
+MinimumOSVersion: 10.0.19041.0
+InstallerType: inno
+Scope: user
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+UpgradeBehavior: install
+ElevationRequirement: elevationProhibited
+ReleaseDate: __DATE__
+# The setup's AppId (cutie.iss), as Windows' list of installed apps knows it: how winget finds Cutie installed.
+AppsAndFeaturesEntries:
+  - DisplayName: Cutie
+    Publisher: zickrian
+    ProductCode: '{6E7C2A0B-1E5D-4F0C-9B4B-1D8A2F3C7E51}_is1'
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/mockifylab/cutie/releases/download/v__VERSION__/cutie-__VERSION__-windows-x64-setup.exe
+    InstallerSha256: __SHA256__
+ManifestType: installer
+ManifestVersion: 1.10.0

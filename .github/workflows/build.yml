@@ -1,0 +1,97 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request replaces a run still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Everything on Debian 13 (Trixie), the system the package is built for, so a glibc or OpenSSL
+  # difference between the build box and a Cutefish OS install cannot hide here.
+  build:
+    name: Build and test (Debian 13)
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install build dependencies
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl git unzip file pkg-config build-essential dpkg-dev zlib1g-dev
+      # Debian 13's own rustc is older than the workspace's rust-version (1.88: let chains),
+      # so the toolchain comes from rustup like it does on a development machine.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --locked
+      - name: Package
+        run: |
+          packaging/build-deb.sh
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
+          git archive --format=tar.gz --prefix="cutie-${version}/" -o "dist/cutie-${version}-source.tar.gz" HEAD
+          (cd dist && sha256sum cutie_* cutie-*-source.tar.gz > SHA256SUMS)
+          ls -l dist
+          dpkg-deb --info "dist/cutie_${version}_$(dpkg --print-architecture).deb"
+          dpkg-deb --contents "dist/cutie_${version}_$(dpkg --print-architecture).deb" | tail -n +2 | awk '{print $NF}'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cutie-packages
+          path: dist/*
+          retention-days: 14
+
+  release:
+    name: Attach to the release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: cutie-packages
+          path: dist
+      - name: Check the tag matches the tree
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
+          tag="${GITHUB_REF_NAME#v}"
+          [ "$version" = "$tag" ] || { echo "Cargo.toml says $version, the tag says $tag" >&2; exit 1; }
+      # The .deb's name is the one crates/cutie-core/src/release.rs looks for, which is how cutied
+      # decides a release exists for this system. The source archive is along for the record.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          arch="$(dpkg --print-architecture)"
+          assets=("dist/cutie_${version}_${arch}.deb" "dist/cutie-${version}-source.tar.gz" dist/SHA256SUMS)
+          # This version's slice of the changelog, not the whole history, is the release's notes.
+          awk -v want="## [$version]" 'index($0, want)==1 {take=1; next}
+              take && /^## \[/ {exit} take' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          [ -s "$RUNNER_TEMP/notes.md" ] || { echo "CHANGELOG.md has no section for $version" >&2; exit 1; }
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
+              --title "Cutie $version" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          fi

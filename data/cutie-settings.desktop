@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Cutie Settings
+GenericName=Notch settings
+Comment=Look, tabs, alerts and the assistant of the Cutie notch
+Exec=cutie-ui --settings
+Icon=cutie
+Terminal=false
+Categories=Utility;DesktopSettings;
+Keywords=notch;island;dynamic island;assistant;media;clipboard;
+OnlyShowIn=Cutefish;
+StartupNotify=false

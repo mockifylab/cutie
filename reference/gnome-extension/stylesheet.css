@@ -1,0 +1,2353 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Copyright (C) 2026 zickrian */
+
+/* Inter, installed with Cutie. St takes a single quoted family only: a list stops it reading the
+ * rules that follow. */
+#cutieIsland {
+  color: #ffffff;
+  font-family: "Inter Variable";
+}
+
+/* Tabular figures for numbers that change or line up, so they hold still; prose keeps proportional
+ * ones ("11:10" and "cutie-0.9.1" would space out). */
+.cutie-compact-clock, .cutie-compact-date, .cutie-compact-countdown, .cutie-header-time, .cutie-recording-time,
+.cutie-timer-time, .cutie-stepper-value, .cutie-time, .cutie-volume-text, .cutie-peek-value,
+.cutie-call-duration, .cutie-reminders-count, .cutie-cal-event-time, .cutie-cal-day, .cutie-usage-percent {
+  font-feature-settings: "tnum";
+}
+
+.cutie-button {
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 6px;
+  transition-duration: 120ms;
+}
+
+.cutie-button:hover { background-color: rgba(255, 255, 255, 0.12); }
+.cutie-button:active { background-color: rgba(255, 255, 255, 0.2); }
+.cutie-button:focus { color: #ffffff; }
+
+.cutie-button-flat { background-color: transparent; }
+
+.cutie-button-round { background-color: #2c2c2e; padding: 8px; }
+.cutie-button-round:hover { background-color: #3a3a3c; }
+.cutie-button-small { padding: 6px; }
+
+/* Pill button with text (alert actions). */
+.cutie-pill {
+  font-weight: 600;
+  border-radius: 999px;
+  transition-duration: 120ms;
+}
+
+/* Buttons: grey (solid, so an alert's glow never tints it), white text, lighter under the pointer.
+ * 25 px tall wherever they are: an alert's, a card's, Clear. */
+.cutie-pill-small {
+  font-size: 12px;
+  padding: 5px 14px;
+  color: #ffffff;
+  background-color: #2c2c2e;
+}
+
+.cutie-pill-small:hover { background-color: #3a3a3c; }
+.cutie-pill-small:active { background-color: #48484a; }
+
+/* An alert's one thing to do now (Join), in the accent colour. */
+.cutie-pill-accent { background-color: #0a84ff; }
+.cutie-pill-accent:hover { background-color: #2b95ff; }
+.cutie-pill-accent:active { background-color: #0071e3; }
+
+.cutie-art { background-color: #2c2c2e; }
+.cutie-art-placeholder { color: rgba(255, 255, 255, 0.4); }
+
+.cutie-level {
+  height: 5px;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.cutie-level-fill { border-radius: 3px; background-color: #ffffff; }
+
+.cutie-bars { spacing: 2px; }
+.cutie-bar { width: 3px; border-radius: 2px; background-color: #ffffff; }
+
+.cutie-empty { spacing: 4px; }
+.cutie-empty-icon { color: rgba(255, 255, 255, 0.35); padding-bottom: 4px; }
+.cutie-empty-title { font-size: 15px; font-weight: 600; letter-spacing: -0.1px; }
+.cutie-empty-hint { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+
+.cutie-entry {
+  color: #ffffff;
+  font-size: 13px;
+  border-radius: 999px;
+  padding: 8px 14px;
+  border: none;
+  background-color: #1c1c1e;
+  caret-color: #0a84ff;
+  selection-background-color: rgba(10, 132, 255, 0.5);
+  selected-color: #ffffff;
+}
+
+.cutie-entry:focus { background-color: #2c2c2e; }
+.cutie-entry StLabel.hint-text { color: rgba(255, 255, 255, 0.45); }
+
+/* Blur my Shell restyles every entry in the shell from an ancestor, with
+ * !important (light entries on a black island); the island's keep theirs. */
+#cutieIsland .cutie-entry { color: #ffffff !important; background-color: #1c1c1e !important; }
+#cutieIsland .cutie-entry:focus {
+  background-color: #2c2c2e !important;
+  box-shadow: none !important;
+}
+#cutieIsland .cutie-entry StLabel.hint-text { color: rgba(255, 255, 255, 0.45) !important; }
+
+/* ── Top bar ──────────────────────────────────────────── */
+
+/* The bar keeps the type and spacing GNOME and its theme give it, for its own items and other extensions' alike. */
+#panel.cutie-notch-bar { height: 2.2em; }
+#panel.cutie-notch-bar.cutie-large-bar { height: 2.34em; }
+
+/* Cutie's bar is black or see-through in light and dark style alike: its text and icons stay white,
+ * as GNOME's light style has them over the overview (it makes them near-black otherwise). */
+#panel.cutie-panel .panel-button { color: #ffffff; }
+#panel.cutie-panel .panel-button:focus, #panel.cutie-panel .panel-button:hover { box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.17); }
+#panel.cutie-panel .panel-button:active, #panel.cutie-panel .panel-button:checked { box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.28); }
+#panel.cutie-panel .panel-button:active:hover, #panel.cutie-panel .panel-button:checked:hover { box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.32); }
+#panel.cutie-panel .panel-button#panelActivities .workspace-dot { background-color: #ffffff; }
+/* Over a light wallpaper (Settings): dark text and one-colour icons, plain, with no shadow. */
+#panel.cutie-light-bar .panel-button { color: #1d1d1f; }
+#panel.cutie-light-bar .panel-button:focus, #panel.cutie-light-bar .panel-button:hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.1); }
+#panel.cutie-light-bar .panel-button:active, #panel.cutie-light-bar .panel-button:checked { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.18); }
+#panel.cutie-light-bar .panel-button#panelActivities .workspace-dot { background-color: #1d1d1f; }
+#panel.cutie-light-bar .panel-button.screen-recording-indicator,
+#panel.cutie-light-bar .panel-button.screen-sharing-indicator { color: #ffffff; }
+/* Screen recording and sharing keep GNOME's own red and orange (its dark style's, as the bar is). */
+#panel.cutie-panel .panel-button.screen-recording-indicator:focus,
+#panel.cutie-panel .panel-button.screen-recording-indicator:hover { box-shadow: inset 0 0 0 100px #d61f2d; }
+#panel.cutie-panel .panel-button.screen-recording-indicator:active,
+#panel.cutie-panel .panel-button.screen-recording-indicator:checked { box-shadow: inset 0 0 0 100px #e02a37; }
+#panel.cutie-panel .panel-button.screen-recording-indicator:active:hover,
+#panel.cutie-panel .panel-button.screen-recording-indicator:checked:hover { box-shadow: inset 0 0 0 100px #e13340; }
+#panel.cutie-panel .panel-button.screen-sharing-indicator:focus,
+#panel.cutie-panel .panel-button.screen-sharing-indicator:hover { box-shadow: inset 0 0 0 100px #ff861a; }
+#panel.cutie-panel .panel-button.screen-sharing-indicator:active,
+#panel.cutie-panel .panel-button.screen-sharing-indicator:checked { box-shadow: inset 0 0 0 100px #ff902e; }
+#panel.cutie-panel .panel-button.screen-sharing-indicator:active:hover,
+#panel.cutie-panel .panel-button.screen-sharing-indicator:checked:hover { box-shadow: inset 0 0 0 100px #ff9638; }
+
+/* Cutie's own clock in the bar (Settings → Clock in the top bar): figures that keep their width as minutes turn. */
+#panel .cutie-bar-clock-label { font-feature-settings: "tnum"; }
+
+/* Cutie's own items in the bar (Settings → Bar and Dock): 12 px type and 13 px icons, centred on the island. */
+#panel .cutie-bar-item { -natural-hpadding: 7px; -minimum-hpadding: 4px; }
+#panel .cutie-bar-pill { width: 15px; height: 8px; border-radius: 4px; background-color: #ffffff; }
+#panel .cutie-bar-app { font-size: 12px; font-weight: 700; max-width: 180px; }
+#panel .cutie-bar-window { font-size: 12px; font-weight: 500; }
+#panel .cutie-bar-more { font-size: 11px; font-weight: 600; font-feature-settings: "tnum"; }
+#panel .cutie-bar-dots { spacing: 5px; }
+#panel .cutie-bar-dot { width: 6px; height: 6px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.5); }
+#panel .cutie-bar-dot.active { width: 14px; background-color: #ffffff; }
+#panel .cutie-bar-line { width: 1px; height: 12px; background-color: rgba(255, 255, 255, 0.28); }
+#panel.cutie-light-bar .cutie-bar-pill, #panel.cutie-light-bar .cutie-bar-dot.active { background-color: #1d1d1f; }
+#panel.cutie-light-bar .cutie-bar-dot { background-color: rgba(29, 29, 31, 0.45); }
+#panel.cutie-light-bar .cutie-bar-line { background-color: rgba(29, 29, 31, 0.3); }
+
+/* Their menus, in the island's look: black, or its glass (menuGlass.js draws the glass under them). */
+.cutie-bar-menu .popup-menu-content {
+  font-family: "Inter Variable";
+  font-size: 13px;
+  color: #ffffff;
+  padding: 6px;
+  margin: 4px 0 0 0;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background-color: #111215;
+  box-shadow: none;
+}
+.cutie-bar-menu .popup-menu-content.cutie-menu-glass { background-color: rgba(6, 8, 10, 0.26); }
+.cutie-bar-menu .popup-menu-item { padding: 6px 10px; border-radius: 8px; color: #ffffff; }
+.cutie-bar-menu .popup-menu-item:hover, .cutie-bar-menu .popup-menu-item:focus, .cutie-bar-menu .popup-menu-item:selected { background-color: rgba(255, 255, 255, 0.12); }
+.cutie-bar-menu .popup-menu-item:active { background-color: rgba(255, 255, 255, 0.2); }
+.cutie-bar-menu .popup-separator-menu-item { padding: 0; }
+.cutie-bar-menu .popup-separator-menu-item-separator { height: 1px; margin: 5px 10px; background-color: rgba(255, 255, 255, 0.14); }
+.cutie-bar-menu .popup-sub-menu { background-color: transparent; border-radius: 8px; box-shadow: none; }
+.cutie-bar-menu .popup-menu-arrow { -arrow-rise: 0; }
+
+/* ── Compact ──────────────────────────────────────────── */
+
+/* compact.js sets each side's gap to the time and the room at the ends. */
+.cutie-compact-clock { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
+.cutie-compact-clock-box { spacing: 6px; }
+/* AM or PM after the time with a 12-hour clock: 80% of its size, a little dimmer, a space's width from it. */
+.cutie-compact-clock-row { spacing: 4px; }
+.cutie-compact-meridiem { font-size: 13.6px; font-weight: 600; color: rgba(255, 255, 255, 0.72); padding-bottom: 1px; }
+/* The day before the time (Settings): as large, quieter, a little further from it than AM or PM. */
+.cutie-compact-date { font-size: 17px; font-weight: 500; letter-spacing: -0.2px; margin-right: 2px; color: rgba(255, 255, 255, 0.7); }
+
+/* Inside the top bar: a step smaller than hanging, a little over half the island's height. */
+.cutie-compact-in-bar .cutie-compact-clock { font-size: 16px; letter-spacing: -0.15px; }
+.cutie-compact-in-bar .cutie-compact-clock-row { spacing: 3px; }
+.cutie-compact-in-bar .cutie-compact-meridiem { font-size: 12.8px; padding-bottom: 0; }
+.cutie-compact-in-bar .cutie-compact-date { font-size: 16px; letter-spacing: -0.15px; }
+
+/* Settings → Size → Large: the type larger, hanging and in the bar (which is taller for it). */
+.cutie-compact-large .cutie-compact-clock, .cutie-compact-large .cutie-compact-date { font-size: 18.5px; letter-spacing: -0.25px; }
+.cutie-compact-large .cutie-compact-meridiem { font-size: 14.8px; }
+.cutie-compact-large .cutie-compact-song { font-size: 15px; }
+.cutie-compact-large.cutie-compact-in-bar .cutie-compact-clock, .cutie-compact-large.cutie-compact-in-bar .cutie-compact-date { font-size: 17.5px; letter-spacing: -0.2px; }
+.cutie-compact-large.cutie-compact-in-bar .cutie-compact-meridiem { font-size: 14px; padding-bottom: 1px; }
+.cutie-compact-large.cutie-compact-in-bar .cutie-compact-song { font-size: 14.5px; }
+
+.cutie-unseen-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background-color: #ffffff;
+}
+
+/* Live activities: privacy dots and screen recording */
+
+.cutie-privacy-dots { spacing: 4px; padding-left: 4px; }
+/* On the closed island, a tight cluster after the right side's sign. */
+.cutie-compact-trail .cutie-privacy-dots { padding-left: 0; }
+
+.cutie-privacy-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+}
+
+.cutie-privacy-dot.camera { background-color: #34c759; }
+.cutie-privacy-dot.microphone { background-color: #ff9f0a; }
+.cutie-privacy-dot.screenShare { background-color: #0a84ff; }
+/* Sharing the Shelf with a phone: violet, the bot's glow; no other dot is. */
+.cutie-privacy-dot.phone { background-color: #bf5af2; }
+
+.cutie-recording-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background-color: #ff453a;
+}
+
+/* A call, in green; a red microphone while muted. */
+.cutie-call-icon { color: #30d158; }
+.cutie-call-muted { color: #ff453a; }
+/* The closed island's right side: its signs, then the privacy dots. */
+.cutie-compact-trail { spacing: 6px; }
+/* A call: its phone, then how long it has lasted. */
+.cutie-compact-call { spacing: 5px; }
+/* The song's title and artist in the clock's place (Settings): a step smaller than the time, the artist quieter. */
+.cutie-compact-song { font-size: 14px; font-weight: 600; letter-spacing: -0.1px; }
+.cutie-compact-in-bar .cutie-compact-song { font-size: 13.5px; }
+
+/* ── Alerts (peek) ────────────────────────────────────── */
+
+/* As much room on the left as above and below the badge (PADDING in peek.js); more on the right, where words, a
+ * figure or a button end, to keep them clear of the corner's curve (END_PADDING). */
+.cutie-peek-row { padding: 0 14px 0 9px; spacing: 10px; }
+/* At the top, as its texts and the assistant beside them are (peek.js); the room below is in its height. */
+.cutie-peek-row-asks { padding: 12px 12px 0 12px; spacing: 12px; }
+/* Lit along its edges: more room, so the buttons stay clear of the light (GLOW_PADDING in peek.js). */
+.cutie-peek-row-glow { padding: 16px 16px 0 16px; }
+
+/* The badge's colour comes from the alert (peek.js); a hairline on top
+ * gives it depth. */
+.cutie-peek-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* A short state on the right, e.g. Caps Lock "On", in the alert's colour. */
+.cutie-peek-status {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.cutie-peek-title { font-size: 14px; font-weight: 600; }
+.cutie-peek-subtitle { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+.cutie-peek-code {
+    font-family: monospace;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.9);
+    margin-top: 6px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+/* Its buttons; the space between them is ACTIONS_SPACING in peek.js. */
+.cutie-peek-actions { padding-top: 10px; }
+/* The × on an alert's icon under the pointer (widgets.js `cornerClose`). */
+.cutie-corner-close {
+  padding: 0;
+  width: 18px;
+  height: 18px;
+  color: rgba(255, 255, 255, 0.85);
+  background-color: #3a3a3c;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.cutie-corner-close:hover { color: #ffffff; background-color: #4a4a4e; }
+.cutie-corner-close:active { background-color: #5a5a5e; }
+.cutie-peek-answered { spacing: 6px; padding-top: 9px; }
+.cutie-peek-answered-text { font-size: 12px; font-weight: 600; }
+.cutie-peek-allowed { color: #30d158; }
+.cutie-peek-denied { color: #ff453a; }
+.cutie-peek-value { font-size: 18px; font-weight: 600; letter-spacing: -0.4px; }
+.cutie-peek-level-box { spacing: 8px; }
+.cutie-peek-level-text { font-size: 12px; font-weight: 600; min-width: 30px; text-align: right; }
+
+/* Settings → Size → Large: an alert's type 12% larger, in the same height. */
+.cutie-peek-large .cutie-peek-title { font-size: 15.5px; }
+.cutie-peek-large .cutie-peek-subtitle, .cutie-peek-large .cutie-peek-status,
+.cutie-peek-large .cutie-peek-answered-text { font-size: 13.5px; }
+.cutie-peek-large .cutie-peek-value { font-size: 20px; }
+.cutie-peek-large .cutie-peek-level-text { font-size: 13.5px; min-width: 34px; }
+
+/* ── Voice assistant ──────────────────────────────────── */
+
+/* The orb on the left, then what was heard above the answer (voice.js sizes them to match). */
+.cutie-voice-row { padding: 14px 16px 20px 16px; spacing: 12px; }
+.cutie-voice-orb { border-radius: 999px; }
+.cutie-voice-heard { font-size: 12px; color: rgba(255, 255, 255, 0.5); padding-bottom: 2px; }
+.cutie-voice-text { font-size: 15px; font-weight: 500; letter-spacing: -0.1px; }
+.cutie-voice-text-dim { color: rgba(255, 255, 255, 0.6); }
+.cutie-voice-text-long { font-size: 14px; font-weight: 400; color: rgba(255, 255, 255, 0.92); }
+.cutie-voice-hint { font-size: 12px; color: rgba(255, 255, 255, 0.5); padding-top: 4px; }
+.cutie-voice-steps { spacing: 3px; padding-top: 5px; }
+.cutie-voice-step { spacing: 6px; }
+.cutie-voice-step-tick { color: rgba(255, 255, 255, 0.45); }
+.cutie-voice-step-text { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+.cutie-voice-sign-in { margin-top: 10px; }
+.cutie-voice-heard-row { spacing: 4px; }
+.cutie-voice-heard-button { padding: 0; border-radius: 6px; }
+.cutie-voice-heard-button:hover .cutie-voice-heard { color: rgba(255, 255, 255, 0.75); }
+.cutie-voice-earlier { color: rgba(255, 255, 255, 0.5); }
+.cutie-voice-still { font-size: 12px; color: rgba(255, 255, 255, 0.46); padding-top: 4px; }
+.cutie-voice-undo { spacing: 8px; padding-bottom: 6px; }
+.cutie-voice-ideas { spacing: 6px; padding-top: 8px; }
+.cutie-voice-idea {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.8);
+    background-color: rgba(255, 255, 255, 0.09);
+    border: 1px solid transparent;
+}
+.cutie-voice-idea:hover { color: #ffffff; background-color: rgba(255, 255, 255, 0.13); }
+.cutie-voice-undo-text { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+.cutie-voice-undo-button { font-size: 12px; padding: 3px 10px; }
+
+/* The command card, set straight on the pill (no box of its own): what it is for, the command coloured as a
+   shell would, then what to know on the left and Deny or Run on the right. */
+.cutie-card { margin-top: 8px; spacing: 8px; }
+.cutie-card-ended { spacing: 5px; }
+.cutie-card-head { spacing: 8px; }
+.cutie-card-title { font-size: 13px; font-weight: 600; }
+.cutie-card-subtitle { font-size: 12px; color: rgba(255, 255, 255, 0.5); font-feature-settings: "tnum"; }
+.cutie-card-terminal { padding: 8px 11px; spacing: 4px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.07); }
+.cutie-card-ended .cutie-card-terminal { padding: 5px 10px; background-color: rgba(255, 255, 255, 0.05); }
+.cutie-card-line { spacing: 10px; }
+.cutie-copy-button { padding: 0; border-radius: 4px; }
+.cutie-copy-button:hover .cutie-card-command, .cutie-copy-button:hover .cutie-chat-command-text { color: #ffffff; }
+.cutie-card-command { font-family: monospace; font-size: 12px; }
+.cutie-card-output { font-family: monospace; font-size: 11px; color: rgba(255, 255, 255, 0.46); }
+.cutie-card-output-failed { color: #ff6961; }
+.cutie-card-sweep { margin-top: 2px; }
+.cutie-card-foot { spacing: 8px; }
+.cutie-card-risks { spacing: 6px; }
+.cutie-card-risk { spacing: 6px; color: #ffb340; }
+.cutie-card-risk-removes { color: #ff6961; }
+.cutie-card-risk-text { font-size: 12px; font-weight: 500; }
+.cutie-card-button { padding: 5px 8px 5px 14px; }
+.cutie-card-button-plain { padding: 5px 14px; }
+.cutie-card-button-box { spacing: 8px; }
+.cutie-card-button-label { font-size: 12px; font-weight: 600; }
+.cutie-card-key { font-size: 11px; font-weight: 500; padding: 0 1px; }
+.cutie-card-ghost { color: #ffffff; }
+.cutie-card-ghost .cutie-card-key { color: rgba(255, 255, 255, 0.46); }
+.cutie-card-run, .cutie-pill-white { color: #000000; background-color: #ffffff; }
+.cutie-card-run:hover, .cutie-pill-white:hover { background-color: rgba(255, 255, 255, 0.86); }
+.cutie-card-run:active, .cutie-pill-white:active { background-color: rgba(255, 255, 255, 0.72); }
+.cutie-card-run .cutie-card-key { color: rgba(0, 0, 0, 0.45); }
+.cutie-card-status { spacing: 5px; }
+.cutie-card-status-text { font-size: 11px; font-weight: 600; font-feature-settings: "tnum"; }
+.cutie-card-done { color: #30d158; }
+.cutie-card-failed { color: #ff453a; }
+.cutie-card-denied { color: rgba(255, 255, 255, 0.5); }
+
+/* The conversation, above the pill. */
+.cutie-chat { padding: 10px 16px 0 16px; spacing: 8px; }
+.cutie-chat-header { spacing: 8px; }
+.cutie-chat-title { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.46); }
+.cutie-chat-copied, .cutie-card-copied { color: #30d158; }
+.cutie-chat-new { padding: 5px; color: rgba(255, 255, 255, 0.75); background-color: rgba(255, 255, 255, 0.08); }
+.cutie-chat-new:hover { color: #ffffff; background-color: rgba(255, 255, 255, 0.16); }
+.cutie-chat-list { spacing: 10px; padding-top: 6px; padding-bottom: 4px; }
+.cutie-chat-scroll { -st-vfade-offset: 28px; }
+.cutie-chat-user { padding: 6px 12px; spacing: 5px; border-radius: 15px; background-color: rgba(255, 255, 255, 0.12); }
+.cutie-chat-user-body { spacing: 6px; }
+.cutie-chat-images { spacing: 6px; }
+.cutie-chat-image { width: 96px; height: 72px; border-radius: 9px; overflow: hidden; background-color: rgba(255, 255, 255, 0.08); }
+.cutie-chat-user-text { font-size: 13px; }
+.cutie-chat-reply { font-size: 13px; color: rgba(255, 255, 255, 0.9); }
+.cutie-chat-reply-row { spacing: 8px; }
+.cutie-chat-time { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.46); font-feature-settings: "tnum"; }
+.cutie-chat-command { spacing: 8px; }
+.cutie-chat-command-text { font-family: monospace; font-size: 11px; padding: 5px 9px; border-radius: 8px; background-color: rgba(255, 255, 255, 0.06); }
+/* As wide whatever it says, so the command beside it keeps its width. */
+.cutie-chat-command-status { min-width: 56px; }
+.cutie-chat-command-status .cutie-card-status-text { font-size: 11px; }
+
+/* The round button at the row's end: 32 px with any of its icons (see ACTION_SIZE in voice.js). */
+.cutie-voice-action { padding: 8px; color: rgba(255, 255, 255, 0.7); background-color: rgba(255, 255, 255, 0.08); }
+.cutie-voice-action:hover { color: #ffffff; background-color: rgba(255, 255, 255, 0.15); }
+.cutie-voice-action:active { background-color: rgba(255, 255, 255, 0.22); }
+.cutie-voice-stop { padding: 10px; color: #ffffff; background-color: rgba(255, 255, 255, 0.14); }
+.cutie-voice-send { padding: 7px; border-radius: 999px; color: #000000; background-color: #ffffff; transition-duration: 150ms; }
+.cutie-voice-send-mic { color: #ffffff; background-color: rgba(255, 255, 255, 0.14); }
+.cutie-voice-send-mic:hover { background-color: rgba(255, 255, 255, 0.24); }
+
+/* The typed request: a quiet field, no accent ring (GNOME's and Blur my Shell's, with !important). */
+.cutie-voice-attachments { spacing: 8px; margin-bottom: 6px; }
+.cutie-voice-attachment { width: 48px; height: 48px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.12); padding: 2px; }
+.cutie-voice-attachment-thumb { border-radius: 8px; }
+.cutie-voice-attachment-remove {
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.78);
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.cutie-voice-attachment-remove:hover { background-color: rgba(0, 0, 0, 0.94); color: #ffffff; }
+
+#cutieIsland .cutie-voice-entry,
+#cutieIsland .cutie-voice-entry:hover,
+#cutieIsland .cutie-voice-entry:focus,
+#cutieIsland .cutie-voice-entry:focus:hover {
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 0;
+  padding: 4px 4px 4px 16px;
+  border-radius: 999px;
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  caret-color: #ffffff;
+  selection-background-color: rgba(255, 255, 255, 0.28);
+  selected-color: #ffffff;
+}
+#cutieIsland .cutie-voice-entry:focus,
+#cutieIsland .cutie-voice-entry:focus:hover { border: 1px solid rgba(255, 255, 255, 0.16) !important; }
+#cutieIsland .cutie-voice-entry StLabel.hint-text { color: rgba(255, 255, 255, 0.45) !important; }
+/* The timer alone: the time left at the right end, in the timer's colour, opposite its ring. Sizes whose line is an
+ * even number of pixels tall, as the island is, so the figures are centred to the pixel. */
+.cutie-compact-countdown { font-size: 13.5px; font-weight: 700; letter-spacing: -0.2px; }
+.cutie-compact-large .cutie-compact-countdown { font-size: 14px; }
+
+.cutie-compact-warning { color: #ff453a; }
+.cutie-header-mic { padding: 4px; color: rgba(255, 255, 255, 0.6); }
+.cutie-header-mic:hover { color: #ffffff; }
+
+/* ── Expanded: frame ──────────────────────────────────── */
+
+/* What shows lines up with the pages' 20px edges: the open tab's pill on the left, the settings icon on the right. */
+.cutie-header { padding: 0 16px 0 20px; }
+.cutie-header-clock { spacing: 8px; }
+
+/* Tabs to the pages: icons, with the open page's name in a lit pill. */
+.cutie-tabs { spacing: 2px; }
+
+.cutie-tab {
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #ffffff;
+  transition-duration: 150ms;
+}
+
+/* The open tab sits on a dark grey pill; no outlines. */
+.cutie-tab:hover,
+.cutie-tab:focus { background-color: rgba(255, 255, 255, 0.05); color: #ffffff; }
+.cutie-tab:checked { background-color: rgba(255, 255, 255, 0.09); }
+.cutie-tab-box { spacing: 0; min-height: 18px; }
+/* The gap from the icon is the name's own margin, so a closed name takes no room (expanded.js). Its 17 px
+ * line plus 1: every tab an even 26 px, centred to the pixel in the bar, the name on the clock's line. */
+.cutie-tab-label { font-size: 13px; font-weight: 600; margin-left: 6px; padding-bottom: 1px; }
+
+/* A dot on a tab whose page has news. */
+.cutie-tab-badge {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background-color: #ff453a;
+}
+.cutie-header-date { font-size: 13px; color: rgba(255, 255, 255, 0.9); }
+.cutie-header-time { font-size: 13px; font-weight: 600; }
+.cutie-header-time-box { spacing: 3px; }
+.cutie-header-meridiem { font-size: 10.4px; font-weight: 600; color: rgba(255, 255, 255, 0.72); padding-bottom: 1px; }
+.cutie-header-settings { padding: 4px; color: rgba(255, 255, 255, 0.6); }
+.cutie-header-settings:hover { color: #ffffff; background-color: rgba(255, 255, 255, 0.1); }
+.cutie-header-status { spacing: 10px; }
+
+.cutie-recording-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background-color: rgba(255, 69, 58, 0.18);
+}
+
+.cutie-recording-pill:hover { background-color: rgba(255, 69, 58, 0.32); }
+.cutie-recording-pill-box { spacing: 6px; }
+.cutie-recording-time { font-size: 12px; font-weight: 700; color: #ff6961; }
+
+/* Pages line up with the header's edges, as far in as the room below them (BOTTOM_PADDING in expanded.js). */
+.cutie-page { padding: 6px 20px 0 20px; }
+
+/* ── Music ────────────────────────────────────────────── */
+
+.cutie-player { spacing: 20px; }
+.cutie-player-column { spacing: 4px; }
+.cutie-player-head { spacing: 8px; }
+.cutie-player-modes { spacing: 8px; }
+.cutie-player-modes .cutie-button { padding: 5px; color: rgba(255, 255, 255, 0.75); }
+.cutie-player-top { spacing: 14px; }
+.cutie-player-texts { spacing: 1px; }
+.cutie-track-title { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
+.cutie-track-subtitle { font-size: 13px; color: rgba(255, 255, 255, 0.55); }
+/* The playing app's icon on the cover's corner, ringed in black. */
+.cutie-app-badge {
+  padding: 2px;
+  border-radius: 999px;
+  background-color: #000000;
+}
+
+.cutie-player-progress { spacing: 10px; padding-top: 6px; }
+
+.cutie-time {
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 34px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.cutie-time-end { text-align: right; }
+
+.cutie-slider { height: 16px; }
+.cutie-slider-track { border-radius: 2px; background-color: rgba(255, 255, 255, 0.2); }
+.cutie-slider-fill { border-radius: 2px; background-color: #ffffff; }
+/* The played part as a wave with the music (Settings → Alerts → Seekbar moves with the music): the fill's colour. */
+.cutie-slider-wave { color: #ffffff; }
+.cutie-slider-knob { border-radius: 6px; background-color: #ffffff; }
+
+.cutie-transport { spacing: 20px; }
+.cutie-play { padding: 6px; }
+.cutie-mode-toggle.on { background-color: rgba(255, 255, 255, 0.16); }
+
+/* Volume and outputs */
+
+.cutie-audio-layout { spacing: 8px; padding-top: 2px; }
+/* Its speaker over the outputs' icons, the slider from where their names start (.cutie-output-button). */
+.cutie-volume-row { spacing: 6px; padding-left: 6px; }
+.cutie-volume-text { font-size: 12px; font-weight: 600; min-width: 46px; text-align: right; color: rgba(255, 255, 255, 0.85); }
+.cutie-output-list { spacing: 4px; }
+
+.cutie-output-button {
+  border-radius: 12px;
+  padding: 6px 12px;
+  color: #ffffff;
+  transition-duration: 120ms;
+}
+
+.cutie-output-button:hover { background-color: #1c1c1e; }
+.cutie-output-button.active { background-color: #1c1c1e; }
+.cutie-output-row { spacing: 12px; }
+.cutie-output-name { font-size: 13px; font-weight: 600; }
+.cutie-output-detail { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+
+/* Lyrics: the player in a column beside the words. */
+
+.cutie-lyrics-layout { spacing: 26px; }
+/* 248 wide: a title of the usual length fits beside the lyrics' pin (see .cutie-lyrics-pin). */
+.cutie-lyrics-side { width: 248px; spacing: 8px; }
+.cutie-lyrics-side .cutie-player-top { spacing: 12px; }
+.cutie-lyrics-side .cutie-player-progress { padding-top: 2px; }
+.cutie-lyrics-controls { spacing: 4px; }
+.cutie-lyrics-controls .cutie-transport { spacing: 14px; }
+.cutie-lyrics-controls .cutie-mode-toggle { color: rgba(255, 255, 255, 0.75); }
+/* The lyrics' pin (keeps the island open on them), right of the title and quiet until pressed: small, so the title
+ * keeps most of the line and the line stays its height. */
+.cutie-lyrics-title-line { spacing: 4px; }
+.cutie-lyrics-pin { color: rgba(255, 255, 255, 0.55); padding: 2px; }
+.cutie-lyrics-pin:hover, .cutie-lyrics-pin.on { color: #ffffff; }
+.cutie-side-title { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+.cutie-side-artist { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+.cutie-side-bars { padding-top: 5px; }
+
+/* Lines fade at the edges as they scroll; room below lets the last ones
+ * reach the reading line. */
+.cutie-lyrics-scroll { -st-vfade-offset: 26px; }
+.cutie-lyrics-column, .cutie-lyrics-block { spacing: 2px; }
+.cutie-lyrics-end { height: 72px; }
+
+/* Size, brightness and scale per line are set in lyrics.js. */
+.cutie-lyric-line {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  padding: 3px 0;
+  color: #ffffff;
+}
+
+.cutie-lyric-line.plain {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* A pause in the singing. */
+.cutie-lyric-dots { spacing: 6px; padding: 9px 2px; }
+.cutie-lyric-dot { width: 7px; height: 7px; border-radius: 4px; background-color: #ffffff; }
+
+/* No lines: loading, not found, instrumental, or the service unreachable. */
+.cutie-lyrics-state { spacing: 3px; }
+.cutie-lyrics-state-icon { color: rgba(255, 255, 255, 0.4); padding-bottom: 5px; }
+.cutie-lyrics-state-dots { padding: 4px 0 8px 0; }
+.cutie-lyrics-state-dots .cutie-lyric-dot { background-color: rgba(255, 255, 255, 0.6); }
+.cutie-lyrics-state-title { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.cutie-lyrics-state-hint { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+
+/* ── Call ─────────────────────────────────────────────── */
+
+/* The call's window; call.js rounds its corners and draws a hairline edge. */
+.cutie-call-preview { background-color: #1c1c1e; border-radius: 14px; }
+.cutie-call-preview-button { border-radius: 14px; }
+.cutie-call-preview-button:focus { color: #ffffff; }
+.cutie-call-frame-bar { height: 16px; padding: 0 9px; spacing: 4px; background-color: rgba(255, 255, 255, 0.08); }
+.cutie-call-frame-dot { width: 5px; height: 5px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.4); }
+.cutie-call-frame-body { spacing: 8px; }
+.cutie-call-hint { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.5); }
+
+/* Over the preview under the pointer: where a click goes. */
+.cutie-call-preview-hover {
+  padding: 9px;
+  border-radius: 999px;
+  color: #ffffff;
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+.cutie-call-side { spacing: 2px; }
+.cutie-call-head { spacing: 12px; }
+.cutie-call-name { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+.cutie-call-kind { font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+.cutie-call-duration { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; color: #30d158; }
+
+/* Pill buttons, a sign and a caption each; mute turns white while on, going to the call is green. */
+.cutie-call-controls { spacing: 8px; padding-top: 16px; }
+.cutie-call-control-box { spacing: 6px; }
+
+.cutie-call-control {
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 13px;
+  color: #ffffff;
+  background-color: #2c2c2e;
+  transition-duration: 120ms;
+}
+
+.cutie-call-control:focus { color: #ffffff; }
+.cutie-call-control:hover { background-color: #3a3a3c; }
+.cutie-call-control:checked { color: #000000; background-color: #ffffff; }
+.cutie-call-control:checked:hover { background-color: #e6e6e6; }
+.cutie-call-control-label { font-size: 12px; font-weight: 600; }
+.cutie-call-control.cutie-call-open, .cutie-call-control.cutie-call-open:focus { color: #000000; background-color: #30d158; }
+.cutie-call-control.cutie-call-open:hover { background-color: #5cdb7a; }
+.cutie-call-control.cutie-call-open:insensitive { color: rgba(255, 255, 255, 0.4); background-color: #2c2c2e; }
+
+/* The Call tab's phone is green, like the call itself. */
+.cutie-tab-call StIcon { color: #30d158; }
+
+/* ── Focus ────────────────────────────────────────────── */
+
+/* The Focus page (timer.js): a ring with the time and the phase; beside it the round, a line on it, and Reset,
+ * Start and More in a row. */
+.cutie-timer-time { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
+.cutie-timer-phase { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.55); }
+
+/* "Work  25  −  +", as a pill. */
+.cutie-steppers { spacing: 8px; }
+.cutie-stepper { padding: 3px 4px 3px 12px; spacing: 8px; border-radius: 999px; background-color: #1c1c1e; }
+.cutie-stepper-name { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.55); }
+.cutie-stepper-value { font-size: 15px; font-weight: 600; letter-spacing: -0.1px; width: 26px; text-align: right; padding-right: 6px; }
+/* The length is a field as well: quiet until the pointer is on it or it is being typed in. */
+#cutieIsland .cutie-stepper-entry,
+#cutieIsland .cutie-stepper-entry:hover,
+#cutieIsland .cutie-stepper-entry:focus,
+#cutieIsland .cutie-stepper-entry:focus:hover {
+  /* Room for three digits ("180"), in step with the text's size: a field scrolls what it can't fit. */
+  width: 2.4em;
+  min-height: 0;
+  padding: 0 6px 0 0;
+  border: none !important;
+  border-radius: 6px;
+  color: #ffffff !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  caret-color: #ffffff;
+  selection-background-color: rgba(255, 255, 255, 0.28);
+  selected-color: #ffffff;
+}
+#cutieIsland .cutie-stepper-entry:hover { background-color: rgba(255, 255, 255, 0.08) !important; }
+#cutieIsland .cutie-stepper-entry:focus,
+#cutieIsland .cutie-stepper-entry:focus:hover { background-color: rgba(255, 255, 255, 0.16) !important; }
+.cutie-stepper-button { padding: 6px; border-radius: 999px; color: rgba(255, 255, 255, 0.8); }
+.cutie-stepper-button:hover { color: #ffffff; background-color: rgba(255, 255, 255, 0.1); }
+/* While a session runs the lengths are locked (timer.js): each reads on in grey, its − / + faint. */
+#cutieIsland .cutie-stepper-locked .cutie-stepper-entry { color: rgba(255, 255, 255, 0.6) !important; }
+
+/* The round, its dots (lit, a ring, or grey; their colour is the ring's, set in timer.js), and what it holds. */
+.cutie-timer-front { spacing: 4px; padding-left: 22px; }
+.cutie-timer-round-row { spacing: 10px; }
+.cutie-timer-round { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
+.cutie-timer-dots { spacing: 5px; }
+.cutie-timer-dot { width: 7px; height: 7px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.24); }
+/* The one under way: a ring as large, 2 px round a 3 px hole. */
+.cutie-timer-dot.now { width: 3px; height: 3px; border: 2px solid #ffffff; border-radius: 4px; background-color: transparent; }
+.cutie-timer-note { font-size: 12px; color: rgba(255, 255, 255, 0.55); padding-bottom: 12px; }
+/* Reset, Start and More, each as wide. Start in the timer's colour on Black, green on a break. */
+.cutie-timer-controls { spacing: 8px; }
+.cutie-start-pill { padding: 8px 10px; border-radius: 999px; color: #ffffff; background-color: #2c2c2e; }
+.cutie-start-pill:hover, .cutie-start-pill:focus { background-color: #3a3a3c; }
+.cutie-start-pill-box { spacing: 7px; }
+.cutie-start-pill-label { font-size: 14px; font-weight: 600; }
+.cutie-start-pill.cutie-timer-go, .cutie-start-pill.cutie-timer-go:focus { color: #000000; background-color: #ff9f0a; }
+.cutie-start-pill.cutie-timer-go:hover { background-color: #ffb340; }
+.cutie-start-pill.cutie-timer-go.break, .cutie-start-pill.cutie-timer-go.break:focus { background-color: #30d158; }
+.cutie-start-pill.cutie-timer-go.break:hover { background-color: #5ddc7c; }
+
+/* "More" takes the page: Back and Done either side of its title, the presets as wide as each other (the one picked
+ * white), then every length and the switches for what starts on its own, in two columns. */
+.cutie-timer-more-side { spacing: 6px; }
+.cutie-timer-more-title { font-size: 14px; font-weight: 600; }
+.cutie-timer-small { padding: 4px 14px; font-size: 12px; font-weight: 600; }
+.cutie-timer-presets { spacing: 6px; }
+.cutie-timer-preset:checked, .cutie-timer-preset:checked:hover { color: #000000; background-color: #ffffff; }
+.cutie-timer-columns { spacing: 8px; }
+.cutie-timer-more-side .cutie-steppers { spacing: 6px; }
+/* A row pressed as a whole ("More ›", a switch's): as tall as a stepper, lighter under the pointer or the keys. */
+.cutie-timer-row { transition-duration: 120ms; }
+.cutie-timer-row:hover, .cutie-timer-row:focus { background-color: #2c2c2e; }
+.cutie-timer-row-box { min-height: 24px; spacing: 8px; }
+.cutie-timer-more { padding-right: 10px; }
+.cutie-timer-switch { padding-right: 8px; }
+.cutie-timer-switch-name { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.55); }
+/* 30 × 18 with its padding (St's width and height are the content's): the knob 2 px in on every side, 12 px to
+   travel (KNOB_TRAVEL in pages/timer.js). */
+.cutie-switch {
+  width: 26px;
+  height: 14px;
+  padding: 2px;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.16);
+  transition-duration: 150ms;
+}
+.cutie-switch-knob { width: 14px; height: 14px; border-radius: 7px; background-color: rgba(255, 255, 255, 0.55); }
+.cutie-timer-switch:checked .cutie-switch { background-color: #30d158; }
+.cutie-timer-switch:checked .cutie-switch-knob { background-color: #ffffff; }
+
+/* ── Lists (notifications, calendar) ──────────────────── */
+
+/* Lists fade out at an edge that scrolls on, instead of being cut. The notifications' list ends after its last whole
+ * card (see `_snapToRows`): the fade as tall as the room left there (the gap under it and this padding). */
+.cutie-task-scroll { padding: 6px 0; -st-vfade-offset: 12px; }
+.cutie-task-add-icon { color: rgba(255, 255, 255, 0.5); padding-right: 4px; }
+.cutie-task-remove { padding: 3px; color: rgba(255, 255, 255, 0.7); }
+
+/* ── Reminders ────────────────────────────────────────── */
+
+/* Reminders: an orange title and count (as large as the timer's caption beside it), rows of a ring and a title
+ * over a hairline. A 24 px header and 24 px rows fit five whole rows in the 144 px page. */
+.cutie-reminders-header { height: 24px; padding: 0; spacing: 8px; }
+.cutie-reminders-title { font-size: 14px; font-weight: 600; color: #ff9f0a; letter-spacing: -0.1px; }
+.cutie-reminders-count { font-size: 14px; font-weight: 600; letter-spacing: -0.2px; color: #ff9f0a; padding-right: 2px; }
+
+/* Lists fade out at an edge that scrolls on, instead of being cut. */
+.cutie-reminder-scroll { -st-vfade-offset: 14px; }
+.cutie-reminder { min-height: 24px; spacing: 10px; }
+/* The ring by the first line; a wrapped title gets a little air above and below. */
+.cutie-reminder .cutie-reminder-check { margin-top: 3px; }
+.cutie-reminder-new .cutie-reminder-check { margin-top: 0; }
+.cutie-reminder-title-box { padding: 3px 0; }
+
+/* An 18 px ring; ticked, it turns orange with a 10 px dot inside. */
+.cutie-reminder-check {
+  width: 10px;
+  height: 10px;
+  padding: 2.5px;
+  border-radius: 99px;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  transition-duration: 160ms;
+}
+
+.cutie-reminder-check:hover { border-color: rgba(255, 255, 255, 0.6); }
+.cutie-reminder-check:checked { border-color: #ff9f0a; }
+.cutie-reminder-check.faint { border-color: rgba(255, 255, 255, 0.14); }
+.cutie-reminder-dot { border-radius: 99px; background-color: #ff9f0a; }
+
+.cutie-reminder-content { spacing: 6px; padding-right: 2px; }
+/* The hairline runs under the text, from the title to the edge. */
+.cutie-reminder-line { height: 1px; background-color: rgba(255, 255, 255, 0.1); }
+.cutie-reminder-title { font-size: 13px; color: #ffffff; transition-duration: 200ms; }
+.cutie-reminder-limit { font-size: 11px; color: #ff453a; padding-top: 2px; }
+.cutie-reminder-title.done { color: rgba(255, 255, 255, 0.38); }
+.cutie-reminder-strike { height: 1.5px; background-color: rgba(255, 255, 255, 0.45); }
+.cutie-reminder-remove { padding: 3px; border-radius: 99px; color: rgba(255, 255, 255, 0.5); }
+.cutie-reminder-remove:hover { color: #ffffff; background-color: rgba(255, 255, 255, 0.1); }
+
+.cutie-reminders-empty { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.55); padding-top: 22px; }
+
+/* Plain text fields, inside the row (Blur my Shell restyles entries with !important). */
+#cutieIsland .cutie-reminder-field,
+#cutieIsland .cutie-reminder-field:focus {
+  font-size: 13px;
+  padding: 0;
+  border: none;
+  color: #ffffff !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  caret-color: #ffffff;
+  /* Not the theme's accent (orange on Ubuntu): a quiet selection, as the assistant's field has. */
+  selection-background-color: rgba(255, 255, 255, 0.28);
+  selected-color: #ffffff;
+}
+
+/* GNOME indents the placeholder (more since 49); here it lines up with the titles above. In the other
+ * fields it starts just past the cursor, which would cross its first letter. */
+#cutieIsland .cutie-reminder-field StLabel.hint-text { color: rgba(255, 255, 255, 0.45); margin-left: 0; padding-left: 0; }
+#cutieIsland .cutie-entry StLabel.hint-text, #cutieIsland .cutie-voice-entry StLabel.hint-text { margin-left: 6px; padding-left: 0; }
+/* The Calendar's on the events' titles below it, as the Reminders' field is. */
+#cutieIsland .cutie-cal-add StLabel.hint-text { margin-left: 0; }
+
+/* ── Calendar ─────────────────────────────────────────── */
+
+/* The month, as a calendar widget shows it. */
+.cutie-cal-month { width: 196px; spacing: 2px; }
+.cutie-cal-month-header { spacing: 8px; padding-bottom: 2px; }
+.cutie-cal-month-title { padding: 1px 4px; border-radius: 6px; }
+.cutie-cal-month-title:hover { background-color: rgba(255, 255, 255, 0.06); }
+.cutie-cal-month-title-box { spacing: 5px; }
+/* No letter-spacing: St rounds it to whole pixels (none at 100%, 1px at 200%), and Pango then cut the
+ * name at the width St measured for it ("OCTOB…"). */
+.cutie-cal-month-name { font-size: 12px; font-weight: 700; color: #ff453a; }
+.cutie-cal-year { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.5); }
+.cutie-cal-arrow { padding: 4px; color: rgba(255, 255, 255, 0.75); }
+
+.cutie-cal-weekdays { padding-bottom: 1px; }
+.cutie-cal-weekday {
+  width: 28px;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.55);
+}
+.cutie-cal-weekday.weekend { color: rgba(255, 255, 255, 0.5); }
+
+.cutie-cal-cell { width: 28px; }
+
+.cutie-cal-day {
+  width: 19px;
+  height: 19px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  transition-duration: 120ms;
+}
+
+.cutie-cal-day:hover { background-color: rgba(255, 255, 255, 0.12); }
+.cutie-cal-day:focus { background-color: rgba(255, 255, 255, 0.1); color: #ffffff; }
+.cutie-cal-day.weekend { color: rgba(255, 255, 255, 0.55); }
+.cutie-cal-day.selected { background-color: rgba(255, 255, 255, 0.22); }
+.cutie-cal-day.current-day { color: #ff6961; font-weight: 700; }
+.cutie-cal-day.today { background-color: #ff453a; font-weight: 700; }
+.cutie-cal-day.today:hover { background-color: #ff5f55; }
+/* Six weeks in a month have 17 px rows: smaller days, still round. */
+.cutie-cal-six-weeks .cutie-cal-day { width: 17px; height: 17px; border-radius: 9px; }
+/* A taller page (Settings → Size: Large): larger days, as many weeks in its rows. */
+.cutie-cal-tall .cutie-cal-day { width: 24px; height: 24px; border-radius: 12px; font-size: 13px; }
+.cutie-cal-tall.cutie-cal-six-weeks .cutie-cal-day { width: 22px; height: 22px; border-radius: 11px; font-size: 12px; }
+
+/* A day with events: a dot inside its circle, at the bottom, under the number; white on today's red. */
+.cutie-cal-dot {
+  width: 3px;
+  height: 3px;
+  margin-bottom: 1px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.55);
+}
+.cutie-cal-day.today .cutie-cal-dot { background-color: #ffffff; }
+
+/* The day's events. */
+.cutie-cal-agenda { spacing: 5px; }
+.cutie-cal-day-header { spacing: 8px; }
+.cutie-cal-day-name { font-size: 14px; font-weight: 600; letter-spacing: -0.1px; }
+
+.cutie-cal-today {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #ffffff;
+  background-color: #2c2c2e;
+}
+
+.cutie-cal-today:hover { background-color: #3a3a3c; }
+
+/* Its + over the rows' dots and icons, its text where their titles start (.cutie-cal-event-dot). */
+/* 30 px however its text measures, its text centred in it (as the Shelf's search field). */
+.cutie-cal-add { height: 30px; min-height: 0; padding: 0 12px 0 11px; font-size: 13px; }
+/* A title on several lines: a rounded box, its corners as the one-line pill's. */
+.cutie-cal-add.cutie-cal-add-tall { border-radius: 15px; }
+.cutie-cal-controls { spacing: 8px; }
+.cutie-cal-form { spacing: 4px; }
+.cutie-cal-action {
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  background-color: rgba(255, 255, 255, 0.09);
+}
+.cutie-cal-action-content { spacing: 5px; }
+.cutie-cal-action:hover, .cutie-cal-action:focus, .cutie-cal-action:checked {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+.cutie-cal-primary {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background-color: #1657a1;
+  color: #ffffff;
+}
+.cutie-cal-primary:hover, .cutie-cal-primary:focus { background-color: #226fc5; }
+.cutie-cal-field { spacing: 4px; }
+.cutie-cal-field-label { font-size: 11px; color: rgba(255, 255, 255, 0.72); }
+/* A field's label over it starts where its text does (the field's 10 px inset). */
+.cutie-cal-field .cutie-cal-field-label { padding-left: 10px; }
+/* The buttons beside the fields (Time, Add, All day, Cancel, Save) as tall as them and the add field. */
+.cutie-cal-controls .cutie-cal-action { height: 30px; padding: 0 8px; }
+.cutie-cal-time-editor {
+  spacing: 4px;
+  padding: 2px 7px;
+  border-radius: 15px;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+/* Compact: its fields and All day 26 px tall, so the row is as tall as the add field. */
+.cutie-cal-time-editor .cutie-cal-action, .cutie-cal-time-editor .cutie-cal-time-entry { height: 26px; }
+.cutie-cal-form-entry, .cutie-cal-time-entry { height: 30px; min-height: 0; padding: 0 10px; font-size: 12px; }
+/* The edit form's Starts and Ends, as wide as each other, room for "Optional". */
+.cutie-cal-form-time { width: 66px; }
+.cutie-cal-time-entry { width: 76px; font-weight: 600; font-feature-settings: "tnum"; }
+.cutie-cal-time-error { font-size: 11px; color: #ff9f92; }
+/* Where a new event goes, inside the field: the calendar's colour, its name and a chevron. */
+/* The end of the add field: when the line takes place, then the calendar chip. */
+.cutie-cal-field-end { spacing: 8px; }
+.cutie-cal-target { spacing: 5px; padding: 2px 7px 2px 6px; border-radius: 999px; background-color: rgba(255, 255, 255, 0.08); }
+.cutie-cal-target:hover, .cutie-cal-target:checked { background-color: rgba(255, 255, 255, 0.16); }
+.cutie-cal-target-dot { width: 7px; height: 7px; border-radius: 4px; }
+.cutie-cal-target-name { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.8); max-width: 96px; }
+.cutie-cal-target-arrow { color: rgba(255, 255, 255, 0.55); }
+/* The calendars to pick from, a row each: colour, name, its account in grey, a tick. */
+.cutie-cal-target-row { border-radius: 8px; padding: 5px 10px; }
+.cutie-cal-target-row:hover { background-color: rgba(255, 255, 255, 0.06); }
+.cutie-cal-target-row-box { spacing: 8px; }
+.cutie-cal-target-row-name { font-size: 13px; font-weight: 600; }
+.cutie-cal-target-row-account { font-size: 12px; color: rgba(255, 255, 255, 0.46); max-width: 190px; }
+.cutie-cal-target-tick { color: #ffffff; }
+.cutie-cal-scroll { -st-vfade-offset: 14px; }
+/* Its padding-bottom is LIST_PADDING in calendar.js, which adds to it. */
+.cutie-cal-events { spacing: 3px; padding-bottom: 2px; }
+
+/* An event, on a row like the world clocks'. */
+.cutie-cal-event {
+  spacing: 8px;
+  padding: 4px 8px 4px 10px;
+  /* 26 px on one line; a title on 2 grows it, its text 6 px or more from the edges. */
+  min-height: 18px;
+  border-radius: 7px;
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+.cutie-cal-target-row .cutie-cal-target-dot { width: 7px; height: 7px; border-radius: 4px; margin: 0 5px 0 4px; }
+/* When it starts, the times in one column: as wide as "All day", or a time with AM / PM. */
+.cutie-cal-event-at { font-size: 12px; font-weight: 500; font-feature-settings: "tnum"; color: rgba(255, 255, 255, 0.65); width: 3.6em; }
+.cutie-cal-12h .cutie-cal-event-at { width: 4.9em; }
+/* Its calendar's colour (set in calendar.js); kept in Cutie until its calendar is in reach, only its outline. */
+/* As tall as the title beside it, from its first line to its last. */
+.cutie-cal-event-bar { width: 3px; min-height: 14px; margin: 1px 0; border-radius: 2px; }
+.cutie-cal-event-bar.waiting { width: 1px; min-height: 12px; border: 1px solid transparent; background-color: transparent; }
+/* The time it is now, between the events: in the times' column, then a line to the list's edge. */
+/* Its dot sits on the events' bars, the line running on from it. */
+.cutie-cal-now { padding: 0 0 0 10px; }
+.cutie-cal-now-time { font-size: 11px; font-weight: 700; color: #ff453a; margin-right: 7px; }
+.cutie-cal-now-dot { width: 5px; height: 5px; border-radius: 3px; background-color: #ff453a; }
+.cutie-cal-now-rule { height: 1px; background-color: #ff453a; }
+.cutie-cal-hidden { font-size: 10.5px; font-weight: 500; color: rgba(255, 255, 255, 0.45); }
+.cutie-cal-empty-hint { font-size: 11.5px; color: rgba(255, 255, 255, 0.4); }
+.cutie-cal-event-title { font-size: 13px; font-weight: 600; }
+.cutie-cal-event-time { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.65); }
+/* On now. */
+.cutie-cal-event-time.cutie-cal-event-now { color: #30d158; font-weight: 600; }
+/* World clocks, in place of the events: as their rows, untinted. */
+.cutie-cal-world-toggle { padding: 4px; border-radius: 999px; transition-duration: 120ms; }
+.cutie-cal-world-toggle:hover { background-color: rgba(255, 255, 255, 0.1); }
+.cutie-cal-world-toggle:checked { background-color: rgba(255, 255, 255, 0.18); }
+.cutie-cal-world-row {
+  spacing: 8px;
+  padding: 0 10px;
+  min-height: 26px;
+  border-radius: 7px;
+  background-color: rgba(255, 255, 255, 0.07);
+}
+.cutie-cal-world-icon { icon-size: 16px; color: rgba(255, 255, 255, 0.9); }
+.cutie-cal-world-city { font-size: 13px; font-weight: 600; }
+.cutie-cal-world-meta { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.55); }
+.cutie-cal-world-time { font-size: 13px; font-weight: 600; font-feature-settings: "tnum"; }
+.cutie-cal-world-strip {
+  padding: 3px 2px 0 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  transition-duration: 120ms;
+}
+.cutie-cal-world-strip:hover .cutie-cal-world-chip-city { color: rgba(255, 255, 255, 0.8); }
+.cutie-cal-world-strip-box { spacing: 14px; }
+.cutie-cal-world-chip { spacing: 5px; }
+.cutie-cal-world-chip-city { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.55); }
+.cutie-cal-world-chip-time { font-size: 11px; font-weight: 600; font-feature-settings: "tnum"; }
+.cutie-cal-empty { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.55); }
+.cutie-cal-accounts { font-size: 12px; color: rgba(10, 132, 255, 1); padding: 4px 8px; border-radius: 8px; }
+.cutie-cal-accounts:hover { background-color: rgba(255, 255, 255, 0.08); }
+.cutie-cal-accounts:focus { color: #ffffff; }
+
+/* ── Notifications ────────────────────────────────────── */
+
+/* As the rows' insides: the heading over their icons, Clear over their times. */
+/* On the page's own edges, as every page's title and its last button (under the header's gear). */
+.cutie-notifications-bar { spacing: 8px; padding: 0 0 6px 0; }
+.cutie-notifications-heading { font-size: 14px; font-weight: 600; letter-spacing: -0.1px; }
+.cutie-notifications-clear { font-size: 12px; font-weight: 600; padding: 5px 12px; }
+.cutie-dnd-toggle:checked { color: #000000; background-color: #ffffff; }
+.cutie-dnd-toggle:checked:hover { background-color: #e6e6e6; }
+.cutie-notifications-dnd-note { spacing: 6px; padding: 0 0 8px 0; }
+.cutie-notifications-dnd-text { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+/* Each card sits in a slot with the gap under it (6 px, 8 under the last); the list has no spacing of its own, so
+ * a clearing card folds away with its gap and those below rise without a step when it is gone. */
+.cutie-notification-list { spacing: 0; }
+.cutie-notification-gap { height: 6px; }
+.cutie-notification-slot:last-child .cutie-notification-gap { height: 8px; }
+
+/* The word over the first card of a kind ("NOW", "EARLIER"), when the list holds more than one kind. */
+.cutie-notification-caption { font-size: 10px; font-weight: 700; letter-spacing: 0.6px; color: rgba(255, 255, 255, 0.4); padding: 4px 10px 5px 10px; }
+/* "Delete", behind a card dragged aside to clear it: where the card's icon and title were. */
+.cutie-notification-delete { spacing: 6px; padding: 0 12px; color: #ff453a; }
+.cutie-notification-delete-label { font-size: 12px; font-weight: 600; }
+
+/* A card each, apart from the next: the app's icon, who in white and what in grey on one line, then when;
+ * its buttons under them. */
+.cutie-notification-row {
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.05);
+  transition-duration: 120ms;
+}
+
+.cutie-notification-row:hover { background-color: rgba(255, 255, 255, 0.09); }
+/* Its urgency (#156): a low one quieter, a critical one on red, its time in red; a normal one as it is. */
+.cutie-notification-row.low .cutie-notification-title { color: rgba(255, 255, 255, 0.62); font-weight: 500; }
+.cutie-notification-row.low .cutie-notification-body { color: rgba(255, 255, 255, 0.42); }
+.cutie-notification-row.critical { background-color: rgba(255, 69, 58, 0.16); }
+.cutie-notification-row.critical:hover { background-color: rgba(255, 69, 58, 0.22); }
+.cutie-notification-row.critical .cutie-notification-time { color: #ff6961; font-weight: 600; }
+.cutie-notification { spacing: 10px; padding: 8px 10px; }
+.cutie-notification-texts { spacing: 2px; }
+.cutie-notification-line { spacing: 8px; }
+/* The title gives way to the text after it past this width. */
+.cutie-notification-title { font-size: 13px; font-weight: 600; max-width: 17em; }
+.cutie-notification-body { font-size: 13px; color: rgba(255, 255, 255, 0.55); }
+.cutie-notification-tools { spacing: 6px; }
+/* A notification's buttons, under its line, from where the title starts. */
+.cutie-notification-actions { padding-top: 6px; }
+.cutie-notification-action { font-size: 11px; padding: 3px 10px; }
+.cutie-notification-dismiss { padding: 4px; border-radius: 999px; color: rgba(255, 255, 255, 0.7); background-color: #3a3a3c; }
+
+/* A system notification's symbolic icon, on a tile the size of an app icon. */
+.cutie-notification-glyph {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background-color: #2c2c2e;
+  color: #ffffff;
+}
+.cutie-notification-time { font-size: 12px; color: rgba(255, 255, 255, 0.46); padding-left: 8px; }
+
+.cutie-dnd-moon { color: rgba(255, 255, 255, 0.85); }
+
+/* ── Shelf ────────────────────────────────────────────── */
+
+/* Shelf: tabs, filters and search in one bar, cards below */
+
+.cutie-shelf-bar { spacing: 8px; }
+.cutie-shelf-controls { spacing: 8px; }
+
+/* A segmented control: the chosen segment is a raised pill,
+ * lit from above with a soft shadow beneath (no outline). */
+.cutie-segmented {
+  padding: 3px;
+  spacing: 2px;
+  border-radius: 999px;
+  background-color: #1c1c1e;
+}
+
+.cutie-segment {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.6);
+  transition-duration: 120ms;
+}
+
+.cutie-segment:hover { color: #ffffff; background-color: rgba(255, 255, 255, 0.05); }
+.cutie-segment:checked {
+  color: #ffffff;
+  background-gradient-direction: vertical;
+  background-gradient-start: #4a4a4d;
+  background-gradient-end: #3a3a3c;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+/* Icons in segments as tall as the text ones (13 + 5 + 5 = 23): the filters and the tabs line up at 29. */
+.cutie-segmented-icons .cutie-segment { padding: 5px 7px; }
+
+/* As tall as the tabs beside it (3 + 23 + 3), however its text measures: the row never grows as it opens. */
+.cutie-shelf-field { height: 29px; min-height: 0; padding: 0 12px; font-size: 12px; }
+.cutie-shelf-field-icon { padding-right: 6px; }
+.cutie-shelf-confirm { padding: 5px 12px; }
+.cutie-shelf-hint { font-size: 12px; color: rgba(255, 255, 255, 0.55); transition-duration: 180ms; }
+/* While a file is on its way in. */
+.cutie-shelf-hint.active { color: #ffffff; font-weight: 600; }
+
+.cutie-clips-scroll { -st-hfade-offset: 18px; }
+.cutie-clips { spacing: 8px; }
+
+.cutie-clip {
+  width: 136px;
+  /* 107 with its border, as the row has always given it: its own height, so a taller page never stretches it
+   * (its picture is made for it, #24). */
+  height: 103px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background-color: #1c1c1e;
+  color: #ffffff;
+}
+
+/* Large (Settings → Size): as tall as its taller page leaves the row (166 with its border), as Standard's is, and
+ * as wide as three whole and the start of a fourth under the fade fill its wider island. */
+.cutie-page.cutie-large .cutie-clip { width: 166px; height: 162px; }
+
+.cutie-clip:hover { background-color: #242426; }
+/* The keyboard's choice, for Enter to paste. */
+.cutie-clip:selected { border-color: #ffffff; }
+
+.cutie-clip-header { padding: 7px 9px; spacing: 5px; }
+.cutie-clip-age { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+/* The app it was copied from, beside its icon. */
+.cutie-clip-app { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+.cutie-clip-body { padding: 28px 10px 8px 10px; spacing: 2px; }
+.cutie-clip-text { font-size: 12px; }
+.cutie-clip-code { font-family: monospace; font-size: 12px; }
+.cutie-clip-host { font-size: 13px; font-weight: 700; }
+.cutie-clip-url { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+.cutie-clip-file-name { font-size: 12px; font-weight: 600; padding-top: 4px; }
+.cutie-clip-subtle { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+
+/* Images fill the card; header and size sit on dark pills over them. */
+.cutie-clip-thumb { border-radius: 12px; background-size: cover; background-color: #2c2c2e; }
+.cutie-clip-image .cutie-clip-header {
+  margin: 5px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.cutie-clip-badge { margin: 5px; padding: 2px 6px; border-radius: 999px; background-color: rgba(0, 0, 0, 0.6); }
+.cutie-clip-badge-label { font-size: 11px; font-weight: 600; }
+
+.cutie-clip-actions { padding: 5px; spacing: 4px; }
+.cutie-clip-action { padding: 4px; background-color: #3a3a3c; }
+.cutie-clip-action:hover { background-color: #4a4a4c; }
+
+.cutie-clip-feedback { border-radius: 12px; background-color: rgba(28, 28, 30, 0.95); }
+.cutie-clip-feedback-label { font-size: 12px; font-weight: 700; padding-top: 4px; }
+
+/* Files tab. The shelf helper's window draws this tab when installed; its
+ * style.css mirrors these sizes and colours so the two look the same. */
+
+/* While a file is on its way, a dashed outline (drawn in files.js) marks it as one rounded area. */
+.cutie-shelf-files { border-radius: 16px; }
+
+/* In 1 px at the sides, as the helper's row inside its drop area's 1 px border (crates/cutie-shelf/src/style.css): the
+ * window's tiles land on these exactly. */
+.cutie-shelf-tiles { spacing: 6px; padding: 0 1px; }
+
+.cutie-shelf-tile {
+  padding: 6px 0;
+  border-radius: 14px;
+  color: #ffffff;
+  transition-duration: 120ms;
+}
+
+.cutie-shelf-tile:hover { background-color: #1c1c1e; }
+.cutie-shelf-tile:focus { background-color: rgba(255, 255, 255, 0.1); }
+.cutie-shelf-tile-box { spacing: 4px; }
+/* Two lines high, a shorter name in the middle, as the drag-and-drop helper's (crates/cutie-shelf). */
+.cutie-shelf-name { font-size: 12px; text-align: center; }
+.cutie-shelf-name-lines { font-size: 12px; height: 2.5em; }
+
+.cutie-shelf-preview { border-radius: 12px; }
+.cutie-shelf-preview.thumbnail { background-color: #2c2c2e; background-size: cover; }
+/* A document's page, whole on a clear square, as in Files. */
+.cutie-shelf-preview.thumbnail.whole { background-color: transparent; border-radius: 0; }
+
+.cutie-shelf-copied { border-radius: 12px; background-color: rgba(0, 0, 0, 0.6); }
+
+/* Always there, so a file can always be taken off the shelf. */
+.cutie-shelf-remove {
+  padding: 0;
+  border-radius: 9px;
+  color: #ffffff;
+  background-color: #3a3a3c;
+}
+
+.cutie-shelf-remove:hover { background-color: #5a5a5e; }
+
+/* ── Shelf: sharing with a phone ─────────────────────── */
+
+.cutie-shelf-column { spacing: 8px; }
+.cutie-shelf-phone { padding: 5px 12px 5px 10px; }
+.cutie-shelf-phone-box { spacing: 5px; }
+/* The Phone tab: one column from the top, every block 6 px under the one before (its own bottom padding). */
+.cutie-phone { spacing: 0; }
+.cutie-phone-title { font-size: 15px; font-weight: 600; letter-spacing: -0.1px; padding-bottom: 6px; }
+.cutie-phone-steps { spacing: 2px; padding-bottom: 6px; }
+.cutie-phone-step { spacing: 8px; }
+.cutie-phone-step-number { width: 16px; height: 16px; border-radius: 8px; background-color: rgba(255, 255, 255, 0.14); }
+/* A pixel over the digit: the font's line keeps room below it that digits never use. */
+.cutie-phone-step-digit { font-size: 10px; font-weight: 700; font-feature-settings: "tnum"; padding-top: 1px; }
+.cutie-phone-step-text { font-size: 12px; color: rgba(255, 255, 255, 0.82); }
+.cutie-phone-warning { color: #ff9f0a; }
+.cutie-phone-hint,
+.cutie-phone-copy-text { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+.cutie-phone-rows { spacing: 0; }
+.cutie-phone-row { padding-bottom: 6px; }
+.cutie-phone-status { spacing: 8px; }
+.cutie-phone-dot { width: 7px; height: 7px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.35); }
+.cutie-phone-dot.on { background-color: #30d158; }
+.cutie-phone-status-text { font-size: 12px; font-weight: 600; }
+.cutie-phone-leaving .cutie-phone-status-text,
+.cutie-phone-away .cutie-phone-status-text { font-weight: 400; color: rgba(255, 255, 255, 0.55); }
+.cutie-phone-ask { spacing: 8px; }
+.cutie-phone-note { spacing: 6px; color: #ff9f0a; padding-bottom: 6px; }
+.cutie-phone-note-icon { padding-top: 1px; }
+.cutie-phone-note-text { font-size: 12px; color: #ff9f0a; }
+.cutie-phone-copy { spacing: 8px; }
+.cutie-phone-code-text { font-size: 13px; font-weight: 700; font-feature-settings: "tnum"; }
+.cutie-phone-remove { padding: 4px; border-radius: 999px; background-color: #2c2c2e; }
+.cutie-phone-remove:hover { background-color: #3a3a3c; }
+#cutieIsland.cutie-translucent .cutie-phone-remove { background-color: rgba(255, 255, 255, 0.14); }
+#cutieIsland.cutie-translucent .cutie-phone-remove:hover { background-color: rgba(255, 255, 255, 0.22); }
+#cutieIsland.cutie-translucent .cutie-phone-hint,
+#cutieIsland.cutie-translucent .cutie-phone-copy-text,
+#cutieIsland.cutie-translucent .cutie-phone-leaving .cutie-phone-status-text,
+#cutieIsland.cutie-translucent .cutie-phone-away .cutie-phone-status-text { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-phone-step-text { color: rgba(255, 255, 255, 0.9); }
+#cutieIsland.cutie-translucent .cutie-phone-step-number { background-color: rgba(255, 255, 255, 0.2); }
+/* Signal colours a quarter towards white on glass. */
+#cutieIsland.cutie-translucent .cutie-phone-dot.on { background-color: rgb(100, 220, 130); }
+#cutieIsland.cutie-translucent .cutie-phone-note,
+#cutieIsland.cutie-translucent .cutie-phone-note-text,
+#cutieIsland.cutie-translucent .cutie-phone-warning { color: rgb(255, 183, 71); }
+
+/* ── Usage ────────────────────────────────────────────── */
+
+/* One provider at a time (usage.js): its mark, name and plan, then a line and a bar per limit;
+ * dots on the right move between providers, as in a widget stack. */
+.cutie-usage-content { spacing: 14px; padding: 0 0 4px 0; }
+.cutie-usage-head { spacing: 8px; }
+.cutie-usage-mark { width: 10px; height: 10px; border-radius: 5px; }
+.cutie-usage-name { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+.cutie-usage-plan {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 99px;
+  color: rgba(255, 255, 255, 0.7);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.cutie-usage-stamp { font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+.cutie-usage-stamp.warning, .cutie-usage-empty.warning { color: rgba(255, 255, 255, 0.8); }
+.cutie-usage-limits { spacing: 11px; }
+.cutie-usage-limit { spacing: 5px; }
+.cutie-usage-line { spacing: 10px; }
+.cutie-usage-window { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.9); }
+.cutie-usage-reset { font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+.cutie-usage-percent { font-size: 13px; font-weight: 700; min-width: 40px; text-align: right; }
+.cutie-usage-percent.critical { color: #ff453a; }
+.cutie-usage-track { height: 5px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.1); }
+.cutie-usage-fill { height: 5px; border-radius: 3px; }
+.cutie-usage-fill.critical { background-color: #ff453a; }
+.cutie-usage-empty { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+
+/* Every provider on the page at once: a line each, its limits side by side; or a column each, its limits below. */
+.cutie-usage-name.small { font-size: 13px; font-weight: 600; letter-spacing: 0; }
+.cutie-usage-plan-plain { font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+.cutie-usage-window.small, .cutie-usage-percent.small { font-size: 12px; }
+.cutie-usage-percent.small { min-width: 0; }
+.cutie-usage-rows { spacing: 18px; padding: 0 0 4px 0; }
+.cutie-usage-rows.roomy { spacing: 22px; }
+.cutie-usage-row { spacing: 16px; }
+.cutie-usage-who { spacing: 8px; }
+.cutie-usage-meters { spacing: 18px; }
+.cutie-usage-columns { spacing: 28px; padding: 14px 0 0 0; }
+.cutie-usage-column { spacing: 12px; }
+.cutie-usage-limits.compact { spacing: 9px; }
+
+.cutie-usage-dots { spacing: 6px; padding-left: 14px; }
+.cutie-usage-dot { width: 6px; height: 6px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.22); transition-duration: 200ms; }
+.cutie-usage-dot:hover { background-color: rgba(255, 255, 255, 0.45); }
+.cutie-usage-dot.shown { height: 16px; background-color: #ffffff; }
+
+/* Apps: time in each application, today or over the last seven days */
+
+/* On the page's edges, as the rows below: the heading over their icons, the periods over their times. */
+.cutie-apps-bar { spacing: 10px; padding: 0 0 6px 0; }
+.cutie-apps-heading { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.6); }
+.cutie-apps-total { font-size: 11px; color: rgba(255, 255, 255, 0.46); }
+.cutie-apps-scroll { padding: 2px 0 6px 0; -st-vfade-offset: 16px; }
+.cutie-apps-list { spacing: 8px; }
+.cutie-apps-row { spacing: 10px; }
+.cutie-apps-name { font-size: 13px; color: rgba(255, 255, 255, 0.92); }
+.cutie-apps-track { width: 250px; height: 4px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.1); }
+.cutie-page.cutie-large .cutie-apps-track { width: 320px; }
+.cutie-apps-fill { height: 4px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.8); }
+.cutie-apps-time { font-size: 12px; color: rgba(255, 255, 255, 0.6); min-width: 44px; text-align: right; }
+
+/* ── System ───────────────────────────────────────────── */
+
+/* Four steady lines (system.js): a name, a meter and a value — the figure itself in white, any quieter detail (an
+ * amount, a temperature) dimmer beside it. */
+/* Four cards side by side, each a metric: its name, its figure, a quieter line, and its last minute as a graph. */
+.cutie-system-cards { spacing: 8px; }
+.cutie-system-card { padding: 8px 10px 7px 10px; spacing: 1px; border-radius: 12px; background-color: #1c1c1e; }
+.cutie-page.cutie-large .cutie-system-card { padding: 11px 12px 9px 12px; }
+.cutie-system-card.unavailable { background-color: rgba(28, 28, 30, 0.6); }
+.cutie-system-card.unavailable .cutie-system-name,
+.cutie-system-card.unavailable .cutie-system-value,
+.cutie-system-card.unavailable .cutie-system-detail { color: rgba(255, 255, 255, 0.35); }
+.cutie-system-name { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.6); }
+.cutie-system-value { font-size: 16px; font-weight: 700; color: #ffffff; font-feature-settings: "tnum"; }
+.cutie-system-detail { font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.55); font-feature-settings: "tnum"; }
+.cutie-system-detail.warm { color: #ffd60a; }
+.cutie-system-detail.hot { color: #ff453a; }
+.cutie-system-graph { margin-top: 4px; }
+/* Home's System card: a meter beside each figure. */
+.cutie-system-track { height: 5px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.1); }
+.cutie-system-fill { height: 5px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.8); }
+.cutie-system-fill.warm { background-color: #ffd60a; }
+.cutie-system-fill.hot { background-color: #ff453a; }
+.cutie-system-empty { spacing: 4px; padding: 0 12px; }
+.cutie-system-empty-title { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.cutie-system-empty-hint { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+
+#cutieIsland.cutie-translucent .cutie-system-empty-title { color: rgba(255, 255, 255, 0.92); }
+#cutieIsland.cutie-translucent .cutie-system-card { padding: 7px 9px 6px 9px; border: 1px solid rgba(255, 255, 255, 0.1); background-color: rgba(255, 255, 255, 0.08); }
+#cutieIsland.cutie-translucent .cutie-system-card.unavailable { border-color: rgba(255, 255, 255, 0.06); background-color: rgba(255, 255, 255, 0.04); }
+#cutieIsland.cutie-translucent .cutie-system-name,
+#cutieIsland.cutie-translucent .cutie-system-detail,
+#cutieIsland.cutie-translucent .cutie-system-empty-hint { color: rgba(255, 255, 255, 0.72); }
+#cutieIsland.cutie-translucent .cutie-system-card.unavailable .cutie-system-name,
+#cutieIsland.cutie-translucent .cutie-system-card.unavailable .cutie-system-value,
+#cutieIsland.cutie-translucent .cutie-system-card.unavailable .cutie-system-detail { color: rgba(255, 255, 255, 0.45); }
+#cutieIsland.cutie-translucent .cutie-system-detail.warm { color: #ffd60a; }
+#cutieIsland.cutie-translucent .cutie-system-detail.hot { color: #ff453a; }
+#cutieIsland.cutie-translucent .cutie-system-track { background-color: rgba(255, 255, 255, 0.16); }
+
+/* ── Devices ──────────────────────────────────────────── */
+
+/* A card per connected device, every one alike, a shade lighter than the island: the device's icon in white on a
+ * grey tile, its name in white and "Connected" in grey under it (a green dot first; "Low battery" in red). */
+.cutie-device-card { spacing: 12px; padding: 0 14px 0 10px; border-radius: 12px; background-color: rgba(255, 255, 255, 0.07); }
+.cutie-device-tile { width: 32px; height: 32px; border-radius: 8px; background-color: rgba(255, 255, 255, 0.14); }
+.cutie-device-icon { icon-size: 16px; color: #ffffff; }
+.cutie-device-texts { spacing: 2px; }
+.cutie-device-name { font-size: 14px; font-weight: 600; color: #ffffff; }
+.cutie-device-status { spacing: 6px; font-size: 12px; }
+.cutie-device-dot { width: 6px; height: 6px; border-radius: 3px; background-color: #30d158; }
+.cutie-device-connected, .cutie-device-none { color: rgba(255, 255, 255, 0.55); }
+.cutie-device-none { font-size: 12px; }
+.cutie-device-power { spacing: 8px; }
+.cutie-device-card.low .cutie-device-dot { background-color: #ff453a; }
+.cutie-device-card.low .cutie-device-connected { color: #ff453a; }
+
+/* Three rows to the page: 42 px cards, the tile 7 px from the edge. */
+.cutie-devices-dense .cutie-device-card { spacing: 10px; padding: 0 12px 0 7px; }
+.cutie-devices-dense .cutie-device-tile { width: 28px; height: 28px; border-radius: 7px; }
+.cutie-devices-dense .cutie-device-icon { icon-size: 14px; }
+.cutie-devices-dense .cutie-device-texts { spacing: 0; }
+.cutie-devices-dense .cutie-device-name { font-size: 13px; }
+.cutie-devices-dense .cutie-device-status, .cutie-devices-dense .cutie-device-none { font-size: 11px; }
+.cutie-devices-scroll { -st-vfade-offset: 16px; }
+.cutie-devices-scroll-tiles { -st-vfade-offset: 0px; -st-hfade-offset: 16px; }
+/* The title, on the page's own edges as every page's; Bluetooth's sign in its blue, under the header's gear. */
+.cutie-devices-bar { height: 26px; padding: 0 0 6px 0; }
+.cutie-devices-heading { font-size: 14px; font-weight: 600; letter-spacing: -0.1px; }
+.cutie-button-round.cutie-devices-bluetooth, .cutie-button-round.cutie-devices-bluetooth:focus { color: #ffffff; background-color: #0a84ff; }
+.cutie-button-round.cutie-devices-bluetooth:hover { background-color: #3b9dff; }
+/* Side by side: everything centred, the percentage under the name. */
+.cutie-device-tile-card { padding: 0 6px; }
+.cutie-device-tile-box { spacing: 2px; }
+.cutie-device-tile-card .cutie-device-name { font-size: 12px; padding-top: 8px; }
+.cutie-device-level { font-size: 12px; color: rgba(255, 255, 255, 0.55); font-feature-settings: "tnum"; }
+
+/* ── Home ─────────────────────────────────────────────── */
+
+/* A card per page with a tab, in the tabs' order (homeRules.js sizes and places them): one step lighter than the
+ * island, the device cards' tone, its 12 px corners concentric with the island's 32 at 20 px in, 10 px inside. */
+.cutie-home-card { padding: 10px; border-radius: 12px; background-color: #1c1c1e; transition-duration: 150ms; }
+.cutie-home-card:hover { background-color: #242426; }
+.cutie-home-card:focus { background-color: #2c2c2e; }
+.cutie-home-card-music { padding: 0; }
+.cutie-home-content { spacing: 6px; }
+.cutie-home-caption { height: 24px; spacing: 6px; }
+.cutie-home-caption-icon { margin-top: 1px; }
+.cutie-home-caption-label { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.68); }
+/* What waits: unseen notifications on a red pill, open reminders in the Reminders page's orange. */
+.cutie-home-count { font-size: 12px; font-weight: 700; font-feature-settings: "tnum"; }
+.cutie-home-count-news { padding: 0 6px; border-radius: 99px; color: #ffffff; background-color: #ff453a; }
+.cutie-home-count-reminders { color: #ff9f0a; }
+.cutie-home-quiet-box { spacing: 6px; }
+.cutie-home-quiet { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+.cutie-home-rows { spacing: 6px; }
+.cutie-home-row-title { font-size: 12px; font-weight: 600; color: #ffffff; transition-duration: 200ms; }
+.cutie-home-row-title.done { color: rgba(255, 255, 255, 0.38); }
+.cutie-home-row-detail { font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+.cutie-home-row-figure { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.75); font-feature-settings: "tnum"; }
+.cutie-home-row-figure.critical { color: #ff453a; }
+.cutie-home-figure { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; color: #ffffff; font-feature-settings: "tnum"; }
+.cutie-home-more { padding-top: 2px; font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+
+/* Music: a cover large enough fills the card (cropped to fill) under a light even shade; its words, times and
+ * buttons are plain white on it, with no shadow. */
+.cutie-home-music { border-radius: 12px; }
+.cutie-home-music-shade { border-radius: 12px; background-color: rgba(0, 0, 0, 0.2); }
+.cutie-home-music .cutie-time { color: rgba(255, 255, 255, 0.85); }
+.cutie-home-music-player { padding: 10px 10px 8px 10px; }
+.cutie-home-music-caption { height: 28px; spacing: 8px; }
+.cutie-home-music-artist { font-size: 12px; font-weight: 600; color: #ffffff; }
+.cutie-home-music-album { font-size: 11px; color: rgba(255, 255, 255, 0.86); }
+.cutie-home-music-title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; color: #ffffff; }
+.cutie-home-music .cutie-player-progress { padding-top: 2px; }
+.cutie-home-music-transport { spacing: 16px; }
+.cutie-home-music .cutie-play { padding: 4px; }
+
+/* Timer: the ring (the time in its middle) over its buttons, each named under it; the stack centred in the card. */
+.cutie-home-timer { spacing: 8px; }
+.cutie-home-timer-time { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; font-feature-settings: "tnum"; }
+.cutie-home-timer-controls { spacing: 20px; }
+.cutie-home-timer-control { min-width: 40px; spacing: 3px; }
+.cutie-home-timer-button { padding: 6px; }
+.cutie-home-timer-label { font-size: 10px; font-weight: 500; color: rgba(255, 255, 255, 0.6); }
+
+.cutie-home-card-calendar { padding: 10px 10px 7px; }
+.cutie-home-card-calendar .cutie-home-content { spacing: 0; }
+.cutie-home-card-calendar .cutie-home-caption { height: 20px; }
+.cutie-home-month-title { spacing: 5px; }
+/* Its seven columns share the card's width alike (MonthGrid `fill`); 20 px each at least (22 on Large). */
+.cutie-home-card-calendar .cutie-cal-weekday, .cutie-home-card-calendar .cutie-cal-cell { width: 0; min-width: 20px; }
+.cutie-page.cutie-large .cutie-home-card-calendar .cutie-cal-weekday, .cutie-page.cutie-large .cutie-home-card-calendar .cutie-cal-cell { min-width: 22px; }
+.cutie-page.cutie-large .cutie-home-card-calendar .cutie-cal-weekdays { padding-bottom: 5px; }
+.cutie-home-card-calendar .cutie-cal-grid .cutie-cal-dot { width: 2px; height: 2px; border-radius: 1px; }
+.cutie-home-card-calendar .cutie-cal-day { width: 18px; height: 18px; }
+.cutie-home-card-calendar .cutie-cal-six-weeks .cutie-cal-day { width: 15px; height: 15px; font-size: 10px; }
+.cutie-page.cutie-large .cutie-home-card-calendar .cutie-cal-day { width: 22px; height: 22px; }
+
+/* Reminders keep the Reminders page's 18 px ring and orange tick. */
+.cutie-home-reminder { min-height: 20px; spacing: 6px; }
+.cutie-home-reminder .cutie-reminder-check { margin-top: 1px; }
+.cutie-home-news { spacing: 6px; }
+.cutie-home-news-rows { spacing: 2px; }
+
+.cutie-home-usage { spacing: 8px; }
+.cutie-home-usage-limit { spacing: 4px; }
+.cutie-home-usage-line { spacing: 6px; }
+.cutie-home-usage .cutie-usage-track, .cutie-home-usage .cutie-usage-fill { height: 4px; border-radius: 2px; }
+
+.cutie-home-system { spacing: 10px; }
+.cutie-home-system-meter { spacing: 5px; }
+.cutie-home-apps { spacing: 2px; }
+.cutie-home-app { spacing: 6px; }
+.cutie-home-device { height: 20px; spacing: 6px; }
+
+/* Large: a taller caption line for the larger type, the picture strip as much taller. */
+.cutie-page.cutie-large .cutie-home-caption { height: 27px; }
+.cutie-page.cutie-large .cutie-home-music-caption { height: 32px; }
+.cutie-page.cutie-large .cutie-home-reminder { min-height: 23px; }
+.cutie-page.cutie-large .cutie-home-device { height: 23px; }
+.cutie-page.cutie-large .cutie-home-timer { spacing: 10px; }
+.cutie-page.cutie-large .cutie-home-timer-controls { spacing: 26px; }
+.cutie-page.cutie-large .cutie-home-timer-control { min-width: 48px; spacing: 4px; }
+.cutie-page.cutie-large .cutie-home-timer-button { padding: 8px; }
+.cutie-page.cutie-large .cutie-home-rows { spacing: 10px; }
+.cutie-page.cutie-large .cutie-home-usage { spacing: 14px; }
+.cutie-page.cutie-large .cutie-home-usage-limit, .cutie-page.cutie-large .cutie-home-system-meter { spacing: 7px; }
+
+/* Focused (from the keyboard), a button lights up: no ring around it. */
+.cutie-pill:focus, .cutie-pill-small:focus, .cutie-notification-row:focus, .cutie-output-button:focus,
+.cutie-cal-today:focus, .cutie-cal-month-title:focus, .cutie-segment:focus, .cutie-usage-dot:focus,
+.cutie-recording-pill:focus {
+  color: #ffffff;
+}
+
+/* Large type: begin (written by scripts/large-type.py, not by hand) */
+.cutie-page.cutie-large .cutie-pill-small { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-empty-title { font-size: 17px; }
+.cutie-page.cutie-large .cutie-empty-hint { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-entry { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-track-title { font-size: 19px; }
+.cutie-page.cutie-large .cutie-track-subtitle { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-time { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-volume-text { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-output-name { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-output-detail { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-side-title { font-size: 17px; }
+.cutie-page.cutie-large .cutie-side-artist { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-lyric-line { font-size: 20px; }
+.cutie-page.cutie-large .cutie-lyric-line.plain { font-size: 15.5px; }
+.cutie-page.cutie-large .cutie-lyrics-state-title { font-size: 15.5px; }
+.cutie-page.cutie-large .cutie-lyrics-state-hint { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-call-hint { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-call-name { font-size: 19px; }
+.cutie-page.cutie-large .cutie-call-kind { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-call-duration { font-size: 19px; }
+.cutie-page.cutie-large .cutie-call-control-label { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-timer-time { font-size: 27px; }
+.cutie-page.cutie-large .cutie-timer-phase { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-stepper-name { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-stepper-value { font-size: 17px; }
+.cutie-page.cutie-large .cutie-timer-round { font-size: 19px; }
+.cutie-page.cutie-large .cutie-timer-note { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-start-pill-label { font-size: 15.5px; }
+.cutie-page.cutie-large .cutie-timer-more-title { font-size: 15.5px; }
+.cutie-page.cutie-large .cutie-timer-small { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-timer-switch-name { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-reminders-title { font-size: 15.5px; }
+.cutie-page.cutie-large .cutie-reminders-count { font-size: 15.5px; }
+.cutie-page.cutie-large .cutie-reminder-title { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-reminder-limit { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-reminders-empty { font-size: 14.5px; }
+#cutieIsland .cutie-page.cutie-large .cutie-reminder-field, #cutieIsland .cutie-page.cutie-large .cutie-reminder-field:focus { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-cal-month-name { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-cal-year { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-cal-weekday { font-size: 11px; }
+.cutie-page.cutie-large .cutie-cal-day { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-cal-tall .cutie-cal-day { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-cal-tall.cutie-cal-six-weeks .cutie-cal-day { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-cal-day-name { font-size: 15.5px; }
+.cutie-page.cutie-large .cutie-cal-today { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-cal-add { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-cal-action { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-cal-field-label { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-cal-form-entry, .cutie-page.cutie-large .cutie-cal-time-entry { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-cal-time-error { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-cal-target-name { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-cal-target-row-name { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-cal-target-row-account { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-cal-event-at { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-cal-now-time { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-cal-hidden { font-size: 12px; }
+.cutie-page.cutie-large .cutie-cal-empty-hint { font-size: 13px; }
+.cutie-page.cutie-large .cutie-cal-event-title { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-cal-event-time { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-cal-world-city { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-cal-world-meta { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-cal-world-time { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-cal-world-chip-city { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-cal-world-chip-time { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-cal-empty { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-cal-accounts { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-notifications-heading { font-size: 15.5px; }
+.cutie-page.cutie-large .cutie-notifications-clear { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-notifications-dnd-text { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-notification-caption { font-size: 11px; }
+.cutie-page.cutie-large .cutie-notification-delete-label { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-notification-title { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-notification-body { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-notification-action { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-notification-time { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-segment { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-shelf-field { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-shelf-hint { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-clip-age { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-clip-app { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-clip-text { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-clip-code { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-clip-host { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-clip-url { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-clip-file-name { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-clip-subtle { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-clip-badge-label { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-clip-feedback-label { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-shelf-name { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-shelf-name-lines { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-phone-title { font-size: 17px; }
+.cutie-page.cutie-large .cutie-phone-step-digit { font-size: 11px; }
+.cutie-page.cutie-large .cutie-phone-step-text { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-phone-hint, .cutie-page.cutie-large .cutie-phone-copy-text { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-phone-status-text { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-phone-note-text { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-phone-code-text { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-usage-name { font-size: 17px; }
+.cutie-page.cutie-large .cutie-usage-plan { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-usage-stamp { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-usage-window { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-usage-reset { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-usage-percent { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-usage-empty { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-usage-name.small { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-usage-plan-plain { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-usage-window.small, .cutie-page.cutie-large .cutie-usage-percent.small { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-apps-heading { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-apps-total { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-apps-name { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-apps-time { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-system-name { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-system-value { font-size: 18px; }
+.cutie-page.cutie-large .cutie-system-detail { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-system-empty-title { font-size: 15.5px; }
+.cutie-page.cutie-large .cutie-system-empty-hint { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-device-name { font-size: 15.5px; }
+.cutie-page.cutie-large .cutie-device-status { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-device-none { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-devices-dense .cutie-device-name { font-size: 14.5px; }
+.cutie-page.cutie-large .cutie-devices-dense .cutie-device-status, .cutie-page.cutie-large .cutie-devices-dense .cutie-device-none { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-devices-heading { font-size: 15.5px; }
+.cutie-page.cutie-large .cutie-device-tile-card .cutie-device-name { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-device-level { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-home-caption-label { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-home-count { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-home-quiet { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-home-row-title { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-home-row-detail { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-home-row-figure { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-home-figure { font-size: 22.5px; }
+.cutie-page.cutie-large .cutie-home-more { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-home-music-artist { font-size: 13.5px; }
+.cutie-page.cutie-large .cutie-home-music-album { font-size: 12.5px; }
+.cutie-page.cutie-large .cutie-home-music-title { font-size: 18px; }
+.cutie-page.cutie-large .cutie-home-timer-time { font-size: 19px; }
+.cutie-page.cutie-large .cutie-home-timer-label { font-size: 11px; }
+.cutie-page.cutie-large .cutie-home-card-calendar .cutie-cal-six-weeks .cutie-cal-day { font-size: 11px; }
+/* Large type: end */
+
+/* ── Glass theme ──────────────────────────────────────── */
+
+/* island-theme "glass" (theme.js, glass.js): a see-through island, all on it the same material. Greys
+ * a + 33% of the rest; rows 8% with a lit rim; buttons 14% lit along the top; wells 20% black; on is the accent. */
+
+/* Text, generated from the rules above (each grey, and the states of the same elements, in their order). */
+#cutieIsland.cutie-translucent .cutie-button:focus { color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-art-placeholder { color: rgba(255, 255, 255, 0.6); }
+#cutieIsland.cutie-translucent .cutie-empty-icon { color: rgba(255, 255, 255, 0.56); }
+#cutieIsland.cutie-translucent .cutie-empty-hint,
+#cutieIsland.cutie-translucent .cutie-peek-subtitle,
+#cutieIsland.cutie-translucent .cutie-voice-heard { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-voice-text-dim { color: rgba(255, 255, 255, 0.73); }
+#cutieIsland.cutie-translucent .cutie-voice-hint { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-voice-step-tick { color: rgba(255, 255, 255, 0.63); }
+#cutieIsland.cutie-translucent .cutie-voice-step-text { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-voice-heard-button:hover .cutie-voice-heard { color: rgba(255, 255, 255, 0.83); }
+#cutieIsland.cutie-translucent .cutie-voice-earlier { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-voice-still { color: rgba(255, 255, 255, 0.64); }
+#cutieIsland.cutie-translucent .cutie-voice-undo-text { color: rgba(255, 255, 255, 0.73); }
+#cutieIsland.cutie-translucent .cutie-card-subtitle { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-card-output,
+#cutieIsland.cutie-translucent .cutie-card-ghost .cutie-card-key { color: rgba(255, 255, 255, 0.64); }
+#cutieIsland.cutie-translucent .cutie-card-denied { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-chat-title { color: rgba(255, 255, 255, 0.64); }
+#cutieIsland.cutie-translucent .cutie-chat-new { color: rgba(255, 255, 255, 0.83); }
+#cutieIsland.cutie-translucent .cutie-chat-new:hover { color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-chat-time { color: rgba(255, 255, 255, 0.64); }
+#cutieIsland.cutie-translucent .cutie-voice-action { color: rgba(255, 255, 255, 0.8); }
+#cutieIsland.cutie-translucent .cutie-voice-action:hover { color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-header-mic { color: rgba(255, 255, 255, 0.73); }
+#cutieIsland.cutie-translucent .cutie-header-mic:hover { color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-header-settings { color: rgba(255, 255, 255, 0.73); }
+#cutieIsland.cutie-translucent .cutie-header-settings:hover { color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-player-modes .cutie-button { color: rgba(255, 255, 255, 0.83); }
+#cutieIsland.cutie-translucent .cutie-track-subtitle { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-time { color: rgba(255, 255, 255, 0.73); }
+#cutieIsland.cutie-translucent .cutie-output-detail { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-lyrics-controls .cutie-mode-toggle { color: rgba(255, 255, 255, 0.83); }
+#cutieIsland.cutie-translucent .cutie-side-artist { color: rgba(255, 255, 255, 0.73); }
+#cutieIsland.cutie-translucent .cutie-lyrics-state-icon { color: rgba(255, 255, 255, 0.6); }
+#cutieIsland.cutie-translucent .cutie-lyrics-state-hint { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-call-hint { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-call-kind { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-timer-note,
+#cutieIsland.cutie-translucent .cutie-timer-phase,
+#cutieIsland.cutie-translucent .cutie-stepper-name,
+#cutieIsland.cutie-translucent .cutie-timer-switch-name { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-task-add-icon { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-task-remove { color: rgba(255, 255, 255, 0.8); }
+#cutieIsland.cutie-translucent .cutie-reminder-title.done { color: rgba(255, 255, 255, 0.58); }
+#cutieIsland.cutie-translucent .cutie-home-row-title.done { color: rgba(255, 255, 255, 0.58); }
+#cutieIsland.cutie-translucent .cutie-reminder-remove { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-reminder-remove:hover { color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-reminders-empty { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-cal-year { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-cal-arrow { color: rgba(255, 255, 255, 0.83); }
+#cutieIsland.cutie-translucent .cutie-cal-weekday { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-cal-weekday.weekend { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-cal-day.weekend,
+#cutieIsland.cutie-translucent .cutie-cal-target-arrow { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-cal-target-row-account { color: rgba(255, 255, 255, 0.64); }
+#cutieIsland.cutie-translucent .cutie-cal-event-time, #cutieIsland.cutie-translucent .cutie-cal-event-at { color: rgba(255, 255, 255, 0.77); }
+#cutieIsland.cutie-translucent .cutie-cal-event-time.cutie-cal-event-now { color: #30d158; }
+#cutieIsland.cutie-translucent .cutie-cal-hidden, #cutieIsland.cutie-translucent .cutie-cal-empty-hint { color: rgba(255, 255, 255, 0.62); }
+#cutieIsland.cutie-translucent .cutie-compact-date { color: rgba(255, 255, 255, 0.8); }
+#cutieIsland.cutie-translucent .cutie-cal-world-meta,
+#cutieIsland.cutie-translucent .cutie-cal-world-chip-city,
+#cutieIsland.cutie-translucent .cutie-cal-empty { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-notifications-heading { color: rgba(255, 255, 255, 0.73); }
+#cutieIsland.cutie-translucent .cutie-notifications-dnd-text { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-notification-body { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-notification-caption { color: rgba(255, 255, 255, 0.6); }
+#cutieIsland.cutie-translucent .cutie-notification-delete { color: #ff968d; }
+#cutieIsland.cutie-translucent .cutie-notification-dismiss { color: rgba(255, 255, 255, 0.8); }
+#cutieIsland.cutie-translucent .cutie-notification-time { color: rgba(255, 255, 255, 0.64); }
+#cutieIsland.cutie-translucent .cutie-segment { color: rgba(255, 255, 255, 0.73); }
+#cutieIsland.cutie-translucent .cutie-segment:hover,
+#cutieIsland.cutie-translucent .cutie-segment:checked { color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-shelf-hint { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-shelf-hint.active { color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-clip-age { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-clip-app { color: rgba(255, 255, 255, 0.76); }
+#cutieIsland.cutie-translucent .cutie-clip-url { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-clip-subtle { color: rgba(255, 255, 255, 0.67); }
+#cutieIsland.cutie-translucent .cutie-usage-plan { color: rgba(255, 255, 255, 0.8); }
+#cutieIsland.cutie-translucent .cutie-usage-stamp { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-usage-stamp.warning,
+#cutieIsland.cutie-translucent .cutie-usage-empty.warning { color: rgba(255, 255, 255, 0.8); }
+#cutieIsland.cutie-translucent .cutie-usage-reset,
+#cutieIsland.cutie-translucent .cutie-usage-plan-plain,
+#cutieIsland.cutie-translucent .cutie-usage-empty { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-apps-heading { color: rgba(255, 255, 255, 0.73); }
+#cutieIsland.cutie-translucent .cutie-apps-total { color: rgba(255, 255, 255, 0.64); }
+#cutieIsland.cutie-translucent .cutie-apps-time { color: rgba(255, 255, 255, 0.73); }
+#cutieIsland.cutie-translucent .cutie-device-card { background-color: rgba(255, 255, 255, 0.08); }
+#cutieIsland.cutie-translucent .cutie-device-tile { background-color: rgba(255, 255, 255, 0.14); }
+#cutieIsland.cutie-translucent .cutie-button-round.cutie-devices-bluetooth { background-color: #3584e4; }
+#cutieIsland.cutie-translucent .cutie-button-round.cutie-devices-bluetooth:hover { background-color: #4a90e8; }
+#cutieIsland.cutie-accent-system .cutie-button-round.cutie-devices-bluetooth { color: -st-accent-fg-color; background-color: -st-accent-color; }
+#cutieIsland.cutie-translucent .cutie-device-connected,
+#cutieIsland.cutie-translucent .cutie-device-level,
+#cutieIsland.cutie-translucent .cutie-device-none { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-device-dot { background-color: #6fe08f; }
+#cutieIsland.cutie-translucent .cutie-device-card.low .cutie-device-dot { background-color: #ff968d; }
+#cutieIsland.cutie-translucent .cutie-device-card.low .cutie-device-connected { color: #ff968d; }
+#cutieIsland.cutie-glass-dark .cutie-device-card { background-color: rgba(255, 255, 255, 0.1); }
+/* Home's cards: a second, lighter layer of the same glass (no blur of their own), with a 1 px hairline inside. */
+#cutieIsland.cutie-translucent .cutie-home-card { padding: 9px; border: 1px solid rgba(255, 255, 255, 0.1); background-color: rgba(255, 255, 255, 0.08); }
+#cutieIsland.cutie-translucent .cutie-home-card:hover { background-color: rgba(255, 255, 255, 0.12); }
+#cutieIsland.cutie-translucent .cutie-home-card-music { padding: 0; }
+/* Its words 10 px in, as on every card: 9 inside the hairline. */
+#cutieIsland.cutie-translucent .cutie-home-music-player { padding: 9px 9px 7px 9px; }
+#cutieIsland.cutie-translucent .cutie-home-card-calendar { padding: 9px 9px 6px; }
+#cutieIsland.cutie-translucent .cutie-home-music .cutie-time { color: rgba(255, 255, 255, 0.88); }
+#cutieIsland.cutie-glass-dark .cutie-home-card { background-color: rgba(255, 255, 255, 0.1); }
+#cutieIsland.cutie-glass-dark .cutie-home-card:hover { background-color: rgba(255, 255, 255, 0.15); }
+#cutieIsland.cutie-translucent .cutie-home-caption-label,
+#cutieIsland.cutie-translucent .cutie-home-quiet,
+#cutieIsland.cutie-translucent .cutie-home-row-detail,
+#cutieIsland.cutie-translucent .cutie-home-more,
+#cutieIsland.cutie-translucent .cutie-home-timer-label { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-home-row-figure { color: rgba(255, 255, 255, 0.83); }
+#cutieIsland.cutie-translucent .cutie-home-row-figure.critical { color: #ff968d; }
+#cutieIsland.cutie-translucent .cutie-home-count-reminders { color: #ffffff; }
+#cutieIsland.cutie-glass-dark .cutie-device-tile { background-color: rgba(255, 255, 255, 0.1); }
+#cutieIsland.cutie-translucent .cutie-segment:focus { color: #ffffff; }
+
+/* Icon buttons: no fill until the pointer is on them (first: the buttons below have their own). */
+#cutieIsland.cutie-translucent .cutie-button:hover,
+#cutieIsland.cutie-translucent .cutie-header-settings:hover,
+#cutieIsland.cutie-translucent .cutie-stepper-button:hover,
+#cutieIsland.cutie-translucent .cutie-reminder-remove:hover,
+#cutieIsland.cutie-translucent .cutie-cal-world-toggle:hover { background-color: rgba(255, 255, 255, 0.16); }
+#cutieIsland.cutie-translucent .cutie-button:active { background-color: rgba(255, 255, 255, 0.24); }
+
+/* Buttons: frosted, lit along the top. */
+#cutieIsland.cutie-translucent .cutie-button-round,
+#cutieIsland.cutie-translucent .cutie-pill-small,
+#cutieIsland.cutie-translucent .cutie-call-control,
+#cutieIsland.cutie-translucent .cutie-start-pill,
+#cutieIsland.cutie-translucent .cutie-cal-today,
+#cutieIsland.cutie-translucent .cutie-chat-new,
+#cutieIsland.cutie-translucent .cutie-voice-action {
+  background-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+#cutieIsland.cutie-translucent .cutie-button-round:hover,
+#cutieIsland.cutie-translucent .cutie-pill-small:hover,
+#cutieIsland.cutie-translucent .cutie-call-control:hover,
+#cutieIsland.cutie-translucent .cutie-start-pill:hover,
+#cutieIsland.cutie-translucent .cutie-cal-today:hover,
+#cutieIsland.cutie-translucent .cutie-chat-new:hover,
+#cutieIsland.cutie-translucent .cutie-voice-action:hover { background-color: rgba(255, 255, 255, 0.2); }
+#cutieIsland.cutie-translucent .cutie-button-round:active,
+#cutieIsland.cutie-translucent .cutie-pill-small:active,
+#cutieIsland.cutie-translucent .cutie-call-control:active,
+#cutieIsland.cutie-translucent .cutie-start-pill:active,
+#cutieIsland.cutie-translucent .cutie-voice-action:active { background-color: rgba(255, 255, 255, 0.26); }
+/* Start is white on glass, as the timer's ring is; green on a break. */
+#cutieIsland.cutie-translucent .cutie-start-pill.cutie-timer-go,
+#cutieIsland.cutie-translucent .cutie-timer-preset:checked { color: #000000; background-color: #ffffff; box-shadow: none; }
+#cutieIsland.cutie-translucent .cutie-start-pill.cutie-timer-go:hover { background-color: #e6e6e6; }
+#cutieIsland.cutie-translucent .cutie-start-pill.cutie-timer-go.break { background-color: #64dc82; }
+#cutieIsland.cutie-translucent .cutie-start-pill.cutie-timer-go.break:hover { background-color: #84e59c; }
+/* Going to the call stays green on glass, as the call's time is. */
+#cutieIsland.cutie-translucent .cutie-call-control.cutie-call-open { color: #000000; background-color: #64dc82; }
+#cutieIsland.cutie-translucent .cutie-call-control.cutie-call-open:hover { background-color: #84e59c; }
+#cutieIsland.cutie-translucent .cutie-call-control.cutie-call-open:insensitive {
+  color: rgba(255, 255, 255, 0.5);
+  background-color: rgba(255, 255, 255, 0.14);
+}
+#cutieIsland.cutie-translucent .cutie-voice-stop { background-color: rgba(255, 255, 255, 0.2); }
+#cutieIsland.cutie-translucent .cutie-voice-send-mic { background-color: rgba(255, 255, 255, 0.16); }
+#cutieIsland.cutie-translucent .cutie-voice-send-mic:hover { background-color: rgba(255, 255, 255, 0.24); }
+/* The small round button on a row, a step brighter so it stands off it. */
+#cutieIsland.cutie-translucent .cutie-notification-dismiss { background-color: rgba(255, 255, 255, 0.2); }
+#cutieIsland.cutie-translucent .cutie-notification-dismiss:hover { background-color: rgba(255, 255, 255, 0.28); }
+/* Those over an icon or a picture, which may be as light as their glyph: a dark disc of their own under it, so
+   the × reads whatever is behind. */
+#cutieIsland.cutie-translucent .cutie-clip-action,
+#cutieIsland.cutie-translucent .cutie-corner-close {
+  color: #ffffff;
+  background-color: rgba(28, 28, 30, 0.78);
+}
+#cutieIsland.cutie-translucent .cutie-corner-close { border-color: rgba(255, 255, 255, 0.32); }
+#cutieIsland.cutie-translucent .cutie-clip-action:hover,
+#cutieIsland.cutie-translucent .cutie-corner-close:hover { background-color: rgba(58, 58, 60, 0.88); }
+#cutieIsland.cutie-translucent .cutie-corner-close:active { background-color: rgba(74, 74, 78, 0.92); }
+
+/* Rows and cards: a pane of the same glass, a fill alone (a rim would read as a box drawn round it). */
+#cutieIsland.cutie-translucent .cutie-notification-row,
+#cutieIsland.cutie-translucent .cutie-cal-event,
+#cutieIsland.cutie-translucent .cutie-cal-world-row,
+#cutieIsland.cutie-translucent .cutie-clip,
+#cutieIsland.cutie-translucent .cutie-output-button.active {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+#cutieIsland.cutie-translucent .cutie-notification-row:hover,
+#cutieIsland.cutie-translucent .cutie-clip:hover { background-color: rgba(255, 255, 255, 0.12); }
+#cutieIsland.cutie-translucent .cutie-notification-row.critical { background-color: rgba(255, 69, 58, 0.22); }
+#cutieIsland.cutie-translucent .cutie-notification-row.critical:hover { background-color: rgba(255, 69, 58, 0.28); }
+#cutieIsland.cutie-translucent .cutie-notification-row.critical .cutie-notification-time { color: #ff8a84; }
+#cutieIsland.cutie-translucent .cutie-notification-row.low .cutie-notification-title { color: rgba(255, 255, 255, 0.72); }
+#cutieIsland.cutie-translucent .cutie-notification-row.low .cutie-notification-body { color: rgba(255, 255, 255, 0.56); }
+#cutieIsland.cutie-translucent .cutie-output-button:hover,
+#cutieIsland.cutie-translucent .cutie-shelf-tile:hover,
+#cutieIsland.cutie-translucent .cutie-cal-target-row:hover,
+#cutieIsland.cutie-translucent .cutie-cal-month-title:hover { background-color: rgba(255, 255, 255, 0.1); }
+#cutieIsland.cutie-translucent .cutie-output-button.active:hover { background-color: rgba(255, 255, 255, 0.12); }
+#cutieIsland.cutie-translucent .cutie-shelf-tile:focus { background-color: rgba(255, 255, 255, 0.14); }
+#cutieIsland.cutie-translucent .cutie-chat-user { background-color: rgba(255, 255, 255, 0.15); }
+#cutieIsland.cutie-translucent .cutie-voice-idea {
+  color: rgba(255, 255, 255, 0.86);
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: transparent;
+}
+#cutieIsland.cutie-translucent .cutie-voice-idea:hover { color: #ffffff; background-color: rgba(255, 255, 255, 0.16); }
+#cutieIsland.cutie-translucent .cutie-cal-target { background-color: rgba(255, 255, 255, 0.12); }
+#cutieIsland.cutie-translucent .cutie-cal-target:hover,
+#cutieIsland.cutie-translucent .cutie-cal-target:checked { background-color: rgba(255, 255, 255, 0.18); }
+#cutieIsland.cutie-translucent .cutie-cal-accounts:hover { background-color: rgba(255, 255, 255, 0.12); }
+#cutieIsland.cutie-translucent .cutie-usage-plan { background-color: rgba(255, 255, 255, 0.14); }
+
+/* Pictures and tiles that wait for a picture: frosted. */
+#cutieIsland.cutie-translucent .cutie-art,
+#cutieIsland.cutie-translucent .cutie-clip-thumb,
+#cutieIsland.cutie-translucent .cutie-shelf-preview.thumbnail { background-color: rgba(255, 255, 255, 0.1); }
+#cutieIsland.cutie-translucent .cutie-shelf-preview.thumbnail.whole { background-color: transparent; }
+#cutieIsland.cutie-translucent .cutie-notification-glyph { background-color: rgba(255, 255, 255, 0.14); }
+#cutieIsland.cutie-translucent .cutie-app-badge { background-color: #16171c; }
+#cutieIsland.cutie-translucent .cutie-clip-feedback { background-color: rgba(20, 20, 26, 0.9); }
+#cutieIsland.cutie-translucent .cutie-call-preview { background-color: rgba(0, 0, 0, 0.3); }
+
+/* Wells: a command or code sunk into the glass. */
+#cutieIsland.cutie-translucent .cutie-card-terminal,
+#cutieIsland.cutie-translucent .cutie-peek-code,
+#cutieIsland.cutie-translucent .cutie-chat-command-text {
+  background-color: rgba(0, 0, 0, 0.2);
+}
+#cutieIsland.cutie-translucent .cutie-card-ended .cutie-card-terminal { background-color: rgba(0, 0, 0, 0.14); }
+
+/* Tabs: the open one a frosted pill. */
+#cutieIsland.cutie-translucent .cutie-tab:hover,
+#cutieIsland.cutie-translucent .cutie-tab:focus { background-color: rgba(255, 255, 255, 0.08); }
+#cutieIsland.cutie-translucent .cutie-tab:checked {
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* A segmented control and a stepper: a frosted channel, the choice raised in it. */
+#cutieIsland.cutie-translucent .cutie-segmented,
+#cutieIsland.cutie-translucent .cutie-stepper { background-color: rgba(255, 255, 255, 0.08); }
+#cutieIsland.cutie-translucent .cutie-timer-row:hover,
+#cutieIsland.cutie-translucent .cutie-timer-row:focus { background-color: rgba(255, 255, 255, 0.13); }
+#cutieIsland.cutie-translucent .cutie-switch { background-color: rgba(255, 255, 255, 0.22); }
+#cutieIsland.cutie-translucent .cutie-timer-switch:checked .cutie-switch { background-color: #30d158; }
+#cutieIsland.cutie-translucent .cutie-segment:hover { background-color: rgba(255, 255, 255, 0.08); }
+#cutieIsland.cutie-translucent .cutie-segment:checked {
+  background-gradient-direction: none;
+  background-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Fields: a pane, no rim; focused, the accent's ring. */
+#cutieIsland.cutie-translucent .cutie-entry { background-color: rgba(255, 255, 255, 0.1) !important; }
+#cutieIsland.cutie-translucent .cutie-entry:focus {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 0 0 2px rgba(53, 132, 228, 0.7) !important;
+}
+#cutieIsland.cutie-translucent .cutie-voice-entry,
+#cutieIsland.cutie-translucent .cutie-voice-entry:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid transparent !important;
+}
+#cutieIsland.cutie-translucent .cutie-voice-entry:focus,
+#cutieIsland.cutie-translucent .cutie-voice-entry:focus:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+/* The timer's typed lengths: quiet, a step brighter under the pointer and while typed in, the accent's caret. */
+#cutieIsland.cutie-translucent .cutie-stepper-entry:hover { background-color: rgba(255, 255, 255, 0.12) !important; }
+#cutieIsland.cutie-translucent .cutie-stepper-entry:focus,
+#cutieIsland.cutie-translucent .cutie-stepper-entry:focus:hover { background-color: rgba(255, 255, 255, 0.2) !important; }
+#cutieIsland.cutie-translucent .cutie-entry StLabel.hint-text,
+#cutieIsland.cutie-translucent .cutie-voice-entry StLabel.hint-text,
+#cutieIsland.cutie-translucent .cutie-reminder-field StLabel.hint-text { color: rgba(255, 255, 255, 0.72) !important; }
+
+/* Lines, tracks and rings a step brighter, to hold on lighter glass. */
+#cutieIsland.cutie-translucent .cutie-reminder-line { background-color: rgba(255, 255, 255, 0.16); }
+#cutieIsland.cutie-translucent .cutie-cal-world-strip { border-top-color: rgba(255, 255, 255, 0.16); }
+#cutieIsland.cutie-translucent .cutie-reminder-strike { background-color: rgba(255, 255, 255, 0.6); }
+#cutieIsland.cutie-translucent .cutie-reminder-check { border-color: rgba(255, 255, 255, 0.46); }
+#cutieIsland.cutie-translucent .cutie-reminder-check:hover { border-color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-reminder-check:checked { border-color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-reminder-dot { background-color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-reminder-check.faint { border-color: rgba(255, 255, 255, 0.22); }
+#cutieIsland.cutie-translucent .cutie-level { background-color: rgba(255, 255, 255, 0.22); }
+#cutieIsland.cutie-translucent .cutie-slider-track { background-color: rgba(255, 255, 255, 0.24); }
+#cutieIsland.cutie-translucent .cutie-usage-track,
+#cutieIsland.cutie-translucent .cutie-apps-track { background-color: rgba(255, 255, 255, 0.16); }
+#cutieIsland.cutie-translucent .cutie-usage-dot { background-color: rgba(255, 255, 255, 0.3); }
+#cutieIsland.cutie-translucent .cutie-usage-dot:hover { background-color: rgba(255, 255, 255, 0.55); }
+#cutieIsland.cutie-translucent .cutie-usage-dot.shown { background-color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-cal-dot { background-color: rgba(255, 255, 255, 0.68); }
+#cutieIsland.cutie-translucent .cutie-cal-day.today .cutie-cal-dot { background-color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-cal-day:hover { background-color: rgba(255, 255, 255, 0.16); }
+#cutieIsland.cutie-translucent .cutie-cal-day.selected { background-color: rgba(255, 255, 255, 0.26); }
+#cutieIsland.cutie-translucent .cutie-cal-day.today { background-color: #ff453a; }
+#cutieIsland.cutie-translucent .cutie-cal-day.current-day { color: #ff968d; }
+#cutieIsland.cutie-translucent .cutie-cal-day.today:hover { background-color: #ff5f55; }
+
+/* Signal colours lifted for the lighter grey, so they read without glaring: red, green, orange text and icons, links. */
+#cutieIsland.cutie-translucent .cutie-recording-time,
+#cutieIsland.cutie-translucent .cutie-peek-denied,
+#cutieIsland.cutie-translucent .cutie-card-output-failed,
+#cutieIsland.cutie-translucent .cutie-card-risk-removes,
+#cutieIsland.cutie-translucent .cutie-card-failed,
+#cutieIsland.cutie-translucent .cutie-call-muted,
+#cutieIsland.cutie-translucent .cutie-compact-warning,
+#cutieIsland.cutie-translucent .cutie-cal-month-name,
+#cutieIsland.cutie-translucent .cutie-usage-percent.critical { color: #ff968d; }
+#cutieIsland.cutie-translucent .cutie-call-icon,
+#cutieIsland.cutie-translucent .cutie-call-duration,
+#cutieIsland.cutie-translucent .cutie-tab-call StIcon,
+#cutieIsland.cutie-translucent .cutie-peek-allowed,
+#cutieIsland.cutie-translucent .cutie-card-done,
+#cutieIsland.cutie-translucent .cutie-chat-copied,
+#cutieIsland.cutie-translucent .cutie-card-copied { color: #64dc82; }
+/* Reminders' and the timer's orange is black's: on glass it clashes with what shows through, so they are white. */
+#cutieIsland.cutie-translucent .cutie-reminders-title,
+#cutieIsland.cutie-translucent .cutie-reminders-count { color: #ffffff; }
+#cutieIsland.cutie-translucent .cutie-cal-accounts { color: #8cc4ff; }
+/* The closed island's dots, lifted a quarter towards white as the alerts' signs (Theme.semantic). */
+#cutieIsland.cutie-translucent .cutie-recording-dot { background-color: #ff7369; }
+#cutieIsland.cutie-translucent .cutie-privacy-dot.camera { background-color: #67d582; }
+#cutieIsland.cutie-translucent .cutie-privacy-dot.microphone { background-color: #ffb748; }
+#cutieIsland.cutie-translucent .cutie-privacy-dot.screenShare { background-color: #47a3ff; }
+#cutieIsland.cutie-translucent .cutie-privacy-dot.phone { background-color: #cf83f5; }
+/* A locked length a step brighter than on black, as all the greys here. */
+#cutieIsland.cutie-translucent .cutie-stepper-locked .cutie-stepper-entry { color: rgba(255, 255, 255, 0.72) !important; }
+/* Text picked in a field: the accent, as in GNOME's own fields. */
+#cutieIsland.cutie-translucent .cutie-voice-entry,
+#cutieIsland.cutie-translucent .cutie-voice-entry:focus:hover,
+#cutieIsland.cutie-translucent .cutie-reminder-field { selection-background-color: rgba(53, 132, 228, 0.6); }
+
+/* Darker tints (controller.js adds the class by Settings' tint): the controls settle into GNOME Shell's own dark
+ * menus — flat, in its lighter greys — so on the dark glass nothing looks pasted on. Middle tint first, then dark. */
+#cutieIsland.cutie-glass-mid .cutie-button-round,
+#cutieIsland.cutie-glass-mid .cutie-pill-small,
+#cutieIsland.cutie-glass-mid .cutie-call-control,
+#cutieIsland.cutie-glass-mid .cutie-start-pill,
+#cutieIsland.cutie-glass-mid .cutie-cal-today,
+#cutieIsland.cutie-glass-mid .cutie-chat-new,
+#cutieIsland.cutie-glass-mid .cutie-voice-action {
+  background-color: rgba(255, 255, 255, 0.115);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+#cutieIsland.cutie-glass-mid .cutie-button-round:hover,
+#cutieIsland.cutie-glass-mid .cutie-pill-small:hover,
+#cutieIsland.cutie-glass-mid .cutie-call-control:hover,
+#cutieIsland.cutie-glass-mid .cutie-start-pill:hover,
+#cutieIsland.cutie-glass-mid .cutie-cal-today:hover,
+#cutieIsland.cutie-glass-mid .cutie-chat-new:hover,
+#cutieIsland.cutie-glass-mid .cutie-voice-action:hover { background-color: rgba(255, 255, 255, 0.17); }
+#cutieIsland.cutie-glass-mid .cutie-tab:checked {
+  background-color: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+#cutieIsland.cutie-glass-mid .cutie-segment:checked { background-color: rgba(255, 255, 255, 0.19); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+
+#cutieIsland.cutie-glass-dark .cutie-button:hover { background-color: rgba(255, 255, 255, 0.1); }
+#cutieIsland.cutie-glass-dark .cutie-button-round,
+#cutieIsland.cutie-glass-dark .cutie-pill-small,
+#cutieIsland.cutie-glass-dark .cutie-call-control,
+#cutieIsland.cutie-glass-dark .cutie-start-pill,
+#cutieIsland.cutie-glass-dark .cutie-cal-today,
+#cutieIsland.cutie-glass-dark .cutie-chat-new,
+#cutieIsland.cutie-glass-dark .cutie-voice-action {
+  background-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+#cutieIsland.cutie-glass-dark .cutie-button-round:hover,
+#cutieIsland.cutie-glass-dark .cutie-pill-small:hover,
+#cutieIsland.cutie-glass-dark .cutie-call-control:hover,
+#cutieIsland.cutie-glass-dark .cutie-start-pill:hover,
+#cutieIsland.cutie-glass-dark .cutie-cal-today:hover,
+#cutieIsland.cutie-glass-dark .cutie-chat-new:hover,
+#cutieIsland.cutie-glass-dark .cutie-voice-action:hover { background-color: rgba(255, 255, 255, 0.15); }
+#cutieIsland.cutie-glass-dark .cutie-button-round:active,
+#cutieIsland.cutie-glass-dark .cutie-pill-small:active,
+#cutieIsland.cutie-glass-dark .cutie-call-control:active,
+#cutieIsland.cutie-glass-dark .cutie-start-pill:active,
+#cutieIsland.cutie-glass-dark .cutie-voice-action:active { background-color: rgba(255, 255, 255, 0.2); }
+#cutieIsland.cutie-glass-dark .cutie-notification-dismiss { background-color: rgba(255, 255, 255, 0.14); }
+#cutieIsland.cutie-glass-dark .cutie-notification-dismiss:hover { background-color: rgba(255, 255, 255, 0.2); }
+#cutieIsland.cutie-glass-dark .cutie-notification-row,
+#cutieIsland.cutie-glass-dark .cutie-cal-event,
+#cutieIsland.cutie-glass-dark .cutie-cal-world-row,
+#cutieIsland.cutie-glass-dark .cutie-clip,
+#cutieIsland.cutie-glass-dark .cutie-output-button.active { background-color: rgba(255, 255, 255, 0.1); }
+#cutieIsland.cutie-glass-dark .cutie-notification-row:hover,
+#cutieIsland.cutie-glass-dark .cutie-clip:hover { background-color: rgba(255, 255, 255, 0.15); }
+#cutieIsland.cutie-glass-dark .cutie-chat-user,
+#cutieIsland.cutie-glass-dark .cutie-usage-plan { background-color: rgba(255, 255, 255, 0.1); }
+#cutieIsland.cutie-glass-dark .cutie-voice-idea,
+#cutieIsland.cutie-glass-dark .cutie-cal-target,
+#cutieIsland.cutie-glass-dark .cutie-art,
+#cutieIsland.cutie-glass-dark .cutie-clip-thumb,
+#cutieIsland.cutie-glass-dark .cutie-shelf-preview.thumbnail,
+#cutieIsland.cutie-glass-dark .cutie-notification-glyph { background-color: rgba(255, 255, 255, 0.08); }
+#cutieIsland.cutie-glass-dark .cutie-shelf-preview.thumbnail.whole { background-color: transparent; }
+#cutieIsland.cutie-glass-dark .cutie-tab:hover,
+#cutieIsland.cutie-glass-dark .cutie-tab:focus { background-color: rgba(255, 255, 255, 0.06); }
+#cutieIsland.cutie-glass-dark .cutie-tab:checked { background-color: rgba(255, 255, 255, 0.1); box-shadow: none; }
+#cutieIsland.cutie-glass-dark .cutie-segmented,
+#cutieIsland.cutie-glass-dark .cutie-stepper { background-color: rgba(255, 255, 255, 0.07); }
+#cutieIsland.cutie-glass-dark .cutie-segment:hover { background-color: rgba(255, 255, 255, 0.06); }
+#cutieIsland.cutie-glass-dark .cutie-segment:checked { background-color: rgba(255, 255, 255, 0.16); box-shadow: none; }
+#cutieIsland.cutie-glass-dark .cutie-entry { background-color: rgba(255, 255, 255, 0.08) !important; }
+#cutieIsland.cutie-glass-dark .cutie-entry:focus { background-color: rgba(255, 255, 255, 0.12) !important; }
+#cutieIsland.cutie-glass-dark .cutie-voice-entry,
+#cutieIsland.cutie-glass-dark .cutie-voice-entry:hover { background-color: rgba(255, 255, 255, 0.08) !important; }
+#cutieIsland.cutie-glass-dark .cutie-voice-entry:focus,
+#cutieIsland.cutie-glass-dark .cutie-voice-entry:focus:hover { background-color: rgba(255, 255, 255, 0.12) !important; }
+#cutieIsland.cutie-glass-dark .cutie-slider-track { background-color: rgba(255, 255, 255, 0.18); }
+#cutieIsland.cutie-glass-dark .cutie-level { background-color: rgba(255, 255, 255, 0.16); }
+#cutieIsland.cutie-glass-dark .cutie-usage-track,
+#cutieIsland.cutie-glass-dark .cutie-apps-track { background-color: rgba(255, 255, 255, 0.12); }
+#cutieIsland.cutie-glass-dark .cutie-system-track { background-color: rgba(255, 255, 255, 0.12); }
+#cutieIsland.cutie-glass-dark .cutie-reminder-line { background-color: rgba(255, 255, 255, 0.12); }
+#cutieIsland.cutie-glass-dark .cutie-cal-world-strip { border-top-color: rgba(255, 255, 255, 0.12); }
+
+/* An OK stays the white pill it is on black, its text black. */
+#cutieIsland.cutie-translucent .cutie-pill-white { background-color: #ffffff; box-shadow: none; }
+#cutieIsland.cutie-translucent .cutie-pill-white:hover { background-color: rgba(255, 255, 255, 0.86); }
+#cutieIsland.cutie-translucent .cutie-pill-white:active { background-color: rgba(255, 255, 255, 0.72); }
+
+/* Music's toggle that is on (lyrics, the pin, the outputs): frosted as the open tab, not the accent. */
+#cutieIsland.cutie-translucent .cutie-mode-toggle.on {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+#cutieIsland.cutie-translucent .cutie-mode-toggle.on:hover { background-color: rgba(255, 255, 255, 0.22); }
+#cutieIsland.cutie-glass-mid .cutie-mode-toggle.on { background-color: rgba(255, 255, 255, 0.13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+#cutieIsland.cutie-glass-dark .cutie-mode-toggle.on { background-color: rgba(255, 255, 255, 0.1); box-shadow: none; }
+/* The outputs' button in the volume view, the last on the page's right: its icon sits under the gear (underGear
+ * in widgets.js), so a disc behind it would hang past the page's edge. Its filled icon alone says it is on. */
+#cutieIsland .cutie-volume-row .cutie-mode-toggle.on { background-color: transparent; box-shadow: none; }
+#cutieIsland .cutie-volume-row .cutie-mode-toggle.on:hover { background-color: rgba(255, 255, 255, 0.12); }
+
+/* GNOME's accent: an answer (Allow, Run, Join), a call's or the calendar's toggle that is on, the caret; an OK and
+ * the sliders (the seekbar, the volume) stay white, as on Black. */
+#cutieIsland.cutie-translucent .cutie-pill-accent,
+#cutieIsland.cutie-translucent .cutie-card-run,
+#cutieIsland.cutie-translucent .cutie-pill-decision,
+#cutieIsland.cutie-translucent .cutie-voice-send,
+#cutieIsland.cutie-translucent .cutie-call-control:checked,
+#cutieIsland.cutie-translucent .cutie-cal-world-toggle:checked,
+#cutieIsland.cutie-translucent .cutie-dnd-toggle:checked {
+  color: #ffffff;
+  background-color: #3584e4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+#cutieIsland.cutie-translucent .cutie-pill-accent:hover,
+#cutieIsland.cutie-translucent .cutie-card-run:hover,
+#cutieIsland.cutie-translucent .cutie-pill-decision:hover,
+#cutieIsland.cutie-translucent .cutie-voice-send:hover,
+#cutieIsland.cutie-translucent .cutie-call-control:checked:hover,
+#cutieIsland.cutie-translucent .cutie-cal-world-toggle:checked:hover,
+#cutieIsland.cutie-translucent .cutie-dnd-toggle:checked:hover { background-color: #4a90e8; }
+#cutieIsland.cutie-translucent .cutie-pill-accent:active,
+#cutieIsland.cutie-translucent .cutie-card-run:active,
+#cutieIsland.cutie-translucent .cutie-pill-decision:active { background-color: #2a76d3; }
+#cutieIsland.cutie-translucent .cutie-card-run .cutie-card-key { color: rgba(255, 255, 255, 0.7); }
+#cutieIsland.cutie-translucent .cutie-entry,
+#cutieIsland.cutie-translucent .cutie-stepper-entry { caret-color: #3584e4; selection-background-color: #3584e4; }
+
+/* GNOME 47 and later: the accent the user picked in Settings → Appearance (controller.js adds the class). */
+#cutieIsland.cutie-accent-system .cutie-pill-accent,
+#cutieIsland.cutie-accent-system .cutie-card-run,
+#cutieIsland.cutie-accent-system .cutie-pill-decision,
+#cutieIsland.cutie-accent-system .cutie-voice-send,
+#cutieIsland.cutie-accent-system .cutie-call-control:checked,
+#cutieIsland.cutie-accent-system .cutie-cal-world-toggle:checked,
+#cutieIsland.cutie-accent-system .cutie-dnd-toggle:checked { color: -st-accent-fg-color; background-color: -st-accent-color; }
+#cutieIsland.cutie-accent-system .cutie-pill-accent:hover,
+#cutieIsland.cutie-accent-system .cutie-card-run:hover,
+#cutieIsland.cutie-accent-system .cutie-pill-decision:hover,
+#cutieIsland.cutie-accent-system .cutie-voice-send:hover,
+#cutieIsland.cutie-accent-system .cutie-call-control:checked:hover,
+#cutieIsland.cutie-accent-system .cutie-cal-world-toggle:checked:hover,
+#cutieIsland.cutie-accent-system .cutie-dnd-toggle:checked:hover { background-color: st-lighten(-st-accent-color, 5%); }
+#cutieIsland.cutie-accent-system .cutie-pill-accent:active,
+#cutieIsland.cutie-accent-system .cutie-card-run:active,
+#cutieIsland.cutie-accent-system .cutie-pill-decision:active { background-color: st-darken(-st-accent-color, 5%); }
+#cutieIsland.cutie-accent-system .cutie-entry,
+#cutieIsland.cutie-accent-system .cutie-stepper-entry { caret-color: -st-accent-color; selection-background-color: -st-accent-color; }
+#cutieIsland.cutie-accent-system .cutie-entry:focus { box-shadow: inset 0 0 0 2px st-transparentize(-st-accent-color, 0.3) !important; }
+#cutieIsland.cutie-accent-system .cutie-voice-entry,
+#cutieIsland.cutie-accent-system .cutie-voice-entry:focus:hover,
+#cutieIsland.cutie-accent-system .cutie-reminder-field { selection-background-color: st-transparentize(-st-accent-color, 0.4); }
+#cutieIsland.cutie-accent-system .cutie-cal-accounts { color: st-lighten(-st-accent-color, 25%); }
+
+/* Dark tint: the accent flat, as GNOME's own toggles. */
+#cutieIsland.cutie-glass-dark .cutie-pill-accent,
+#cutieIsland.cutie-glass-dark .cutie-card-run,
+#cutieIsland.cutie-glass-dark .cutie-pill-decision,
+#cutieIsland.cutie-glass-dark .cutie-voice-send,
+#cutieIsland.cutie-glass-dark .cutie-call-control:checked,
+#cutieIsland.cutie-glass-dark .cutie-cal-world-toggle:checked,
+#cutieIsland.cutie-glass-dark .cutie-dnd-toggle:checked { box-shadow: none; }
+
+/* Crystal (controller.js adds the class): glass with no smoke behind it, so what is on it carries its own depth. Text
+   and icons are plain white, with no shadow: what keeps them readable is the glass (see `crystal` in theme.js),
+   not an outline of their own; a pane is a sheet of the same glass, a little fuller, its top edge only faintly
+   lit so it stays below the island's own edge; a coloured title is a shade lighter. */
+#cutieIsland.cutie-crystal .cutie-notification-row,
+#cutieIsland.cutie-crystal .cutie-cal-event,
+#cutieIsland.cutie-crystal .cutie-cal-world-row,
+#cutieIsland.cutie-crystal .cutie-clip,
+#cutieIsland.cutie-crystal .cutie-output-button.active,
+#cutieIsland.cutie-crystal .cutie-home-card,
+#cutieIsland.cutie-crystal .cutie-device-card,
+#cutieIsland.cutie-crystal .cutie-segmented,
+#cutieIsland.cutie-crystal .cutie-stepper,
+#cutieIsland.cutie-crystal .cutie-entry {
+  background-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+#cutieIsland.cutie-crystal .cutie-notification-row:hover,
+#cutieIsland.cutie-crystal .cutie-clip:hover,
+#cutieIsland.cutie-crystal .cutie-home-card:hover { background-color: rgba(255, 255, 255, 0.15); }
+#cutieIsland.cutie-crystal .cutie-home-card { border-color: transparent; }
+#cutieIsland.cutie-crystal .cutie-notification-row.critical { background-color: rgba(255, 69, 58, 0.26); }
+#cutieIsland.cutie-crystal .cutie-notification-row.critical:hover { background-color: rgba(255, 69, 58, 0.32); }
+#cutieIsland.cutie-crystal .cutie-tab:checked {
+  background-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+#cutieIsland.cutie-crystal .cutie-cal-month-name { color: #ff7369; }
+
+/* GNOME's Quick Settings opened from the bar beside Cutie's items: the island's look behind it, and nothing else of it
+   changed. */
+#cutieBarQuickMenu .quick-settings,
+#cutieBarQuickMenu .quick-toggle-menu {
+  border: 1px solid rgba(255,255,255,0.11);
+  background-color: #111215 !important;
+  box-shadow: none;
+}
+#cutieBarQuickMenu .quick-settings.cutie-menu-glass { background-color: rgba(6,8,10,0.26) !important; }
+
+/* Scoped to the menu while launched from Cutie. GNOME still draws each control. */
+#cutieQuickMenu .quick-settings,
+#cutieQuickMenu .quick-toggle-menu {
+  font-family: "Inter Variable";
+  font-size: 13px;
+  color: #ffffff;
+  padding: 16px;
+  border-radius: 32px !important;
+  border: 1px solid rgba(255,255,255,0.11);
+  background-color: #111215 !important;
+  box-shadow: none;
+}
+#cutieQuickMenu .quick-settings.cutie-menu-glass {
+  background-color: rgba(6,8,10,0.26) !important;
+}
+#cutieQuickMenu .quick-settings-grid { spacing-rows: 9px; spacing-columns: 9px; }
+#cutieQuickMenu .quick-settings-system-item > StBoxLayout { spacing: 9px; }
+#cutieQuickMenu .quick-settings-system-item .icon-button,
+#cutieQuickMenu .quick-settings-system-item .power-item {
+  background-color: rgba(255,255,255,0.12) !important;
+  box-shadow: none;
+  border-radius: 999px;
+  color: #ffffff;
+  padding: 8px;
+  transition-duration: 120ms;
+}
+#cutieQuickMenu .quick-settings-system-item .icon-button StIcon { icon-size: 15px; }
+#cutieQuickMenu .quick-settings-system-item .power-item {
+  padding: 7px 12px;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+#cutieQuickMenu .quick-settings-system-item .icon-button:hover,
+#cutieQuickMenu .quick-settings-system-item .power-item:hover { background-color: rgba(255,255,255,0.2) !important; }
+#cutieQuickMenu .quick-toggle,
+#cutieQuickMenu .quick-toggle-has-menu {
+  min-width: 190px;
+  max-width: 190px;
+  min-height: 46px;
+  border-radius: 12px;
+}
+#cutieQuickMenu .quick-toggle.button,
+#cutieQuickMenu .quick-toggle-menu-button {
+  color: rgba(255,255,255,0.78);
+  background-color: rgba(255,255,255,0.08) !important;
+  border: 1px solid rgba(255,255,255,0.095);
+  box-shadow: none;
+  transition-duration: 140ms;
+}
+#cutieQuickMenu .quick-toggle .quick-toggle-title { font-size: 13px; font-weight: 600; }
+#cutieQuickMenu .quick-toggle .quick-toggle-subtitle {
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.7);
+}
+#cutieQuickMenu .quick-toggle .quick-toggle-icon { icon-size: 16px; }
+#cutieQuickMenu .quick-toggle > StBoxLayout { spacing: 9px; padding: 0 12px; }
+#cutieQuickMenu .quick-toggle-has-menu .quick-toggle { min-width: auto; max-width: auto; }
+#cutieQuickMenu .quick-toggle-has-menu .quick-toggle:ltr { border-radius: 12px 0 0 12px; border-right-width: 0; }
+#cutieQuickMenu .quick-toggle-has-menu .quick-toggle:rtl { border-radius: 0 12px 12px 0; border-left-width: 0; }
+#cutieQuickMenu .quick-toggle-has-menu .quick-toggle:last-child { border-radius: 12px; border-width: 1px; }
+#cutieQuickMenu .quick-toggle-has-menu .quick-toggle-menu-button:ltr,
+#cutieQuickMenu .quick-toggle-has-menu .quick-toggle-arrow:ltr { border-radius: 0 12px 12px 0; border-left-width: 0; }
+#cutieQuickMenu .quick-toggle-has-menu .quick-toggle-menu-button:rtl,
+#cutieQuickMenu .quick-toggle-has-menu .quick-toggle-arrow:rtl { border-radius: 12px 0 0 12px; border-right-width: 0; }
+#cutieQuickMenu .quick-toggle-has-menu .quick-toggle-menu-button,
+#cutieQuickMenu .quick-toggle-has-menu .quick-toggle-arrow { padding: 0 8px; }
+#cutieQuickMenu .quick-toggle-menu-button StIcon,
+#cutieQuickMenu .quick-toggle-arrow StIcon { icon-size: 13px; }
+#cutieQuickMenu .quick-toggle-has-menu .quick-toggle-separator { background-color: rgba(255,255,255,0.16) !important; }
+#cutieQuickMenu .quick-toggle.button:hover,
+#cutieQuickMenu .quick-toggle-menu-button:hover,
+#cutieQuickMenu .quick-toggle-arrow:hover { background-color: rgba(255,255,255,0.14) !important; color: white; }
+#cutieQuickMenu .quick-toggle.button:checked,
+#cutieQuickMenu .quick-toggle-menu-button:checked,
+#cutieQuickMenu .quick-toggle-arrow:checked {
+  background-color: rgba(255,255,255,0.19) !important;
+  color: white;
+  border-color: rgba(255,255,255,0.17);
+}
+#cutieQuickMenu .quick-toggle:checked .quick-toggle-icon { color: #b7d9ff; }
+#cutieQuickMenu .quick-toggle.button:checked:hover,
+#cutieQuickMenu .quick-toggle-menu-button:checked:hover,
+#cutieQuickMenu .quick-toggle-arrow:checked:hover { background-color: rgba(255,255,255,0.28) !important; }
+#cutieQuickMenu .quick-toggle.button:active,
+#cutieQuickMenu .quick-toggle-menu-button:active,
+#cutieQuickMenu .quick-toggle-arrow:active { background-color: rgba(255,255,255,0.34) !important; }
+#cutieQuickMenu .quick-settings .button:focus,
+#cutieQuickMenu .quick-settings .icon-button:focus,
+#cutieQuickMenu .quick-slider .slider-bin:focus {
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.32) !important;
+}
+#cutieQuickMenu .quick-slider .icon-button { color: white; padding: 5px; }
+#cutieQuickMenu .quick-slider .slider {
+  color: white;
+  -barlevel-height: 4px;
+  -barlevel-background-color: rgba(255,255,255,0.24) !important;
+  -barlevel-active-background-color: white !important;
+  -slider-handle-radius: 6px;
+}
+#cutieQuickMenu .quick-toggle-menu {
+  background-color: rgba(49,50,55,0.92) !important;
+  border-radius: 16px !important;
+  margin: 9px 0 0;
+}
+#cutieQuickMenu .quick-toggle-menu .header .title { font-size: 15px; font-weight: 600; }
+#cutieQuickMenu .quick-toggle-menu .header .icon.active { color: #b7d9ff; background-color: rgba(255,255,255,0.14) !important; }
+#cutieQuickMenu .quick-toggle-menu .popup-menu-item { color: white; font-size: 13px; border-radius: 10px; }
+#cutieQuickMenu .quick-toggle-menu .popup-menu-item:active { background-color: rgba(255,255,255,0.13) !important; }
+#cutieQuickMenu .quick-settings-system-item .quick-toggle.power-item {
+  min-width: 0; max-width: 104px; min-height: 0; padding: 0 0; border-radius: 999px;
+}
+
+/* Cutie's dock: GNOME's dash inside Cutie's shape. The shape (colour, rim, glass) is Cutie's own actor; the dash's own
+   background is not drawn. */
+.cutie-dock #dash { margin: 0; padding: 0; }
+.cutie-dock #dash .dash-background { background-color: transparent; border: none; box-shadow: none; margin: 0; padding: 3px 6px; }
+.cutie-dock #dash .dash-separator { margin-bottom: 0; background-color: rgba(255, 255, 255, 0.18); }
+.cutie-dock #dash .dash-item-container .show-apps,
+.cutie-dock #dash .dash-item-container .overview-tile { margin: 0 1px; padding: 1px 0; }
+.cutie-dock #dash .dash-item-container .show-apps .overview-icon,
+.cutie-dock #dash .dash-item-container .overview-tile .overview-icon { color: #ffffff; background-color: transparent; padding: 4px; border-radius: 13px; }
+.cutie-dock #dash .dash-item-container .show-apps:focus .overview-icon,
+.cutie-dock #dash .dash-item-container .overview-tile:focus .overview-icon { background-color: rgba(255, 255, 255, 0.12); }
+.cutie-dock #dash .dash-item-container .show-apps:active .overview-icon,
+.cutie-dock #dash .dash-item-container .overview-tile:active .overview-icon,
+.cutie-dock #dash .dash-item-container .show-apps:checked .overview-icon { background-color: rgba(255, 255, 255, 0.2); }
+/* The Trash's line stands off it as the apps' does off them. */
+.cutie-dock #dash .dash-separator { margin-left: 4px; margin-right: 4px; }
+/* The running dot, as GNOME's: its size and place are set by dock.js, so that it shows under its icon whatever the
+   shell's theme makes of it. */
+.cutie-dock #dash .dash-item-container .app-grid-running-dot { margin: 0; background-color: #ffffff; }
+.cutie-dock.cutie-dock-pale #dash .dash-item-container .show-apps .overview-icon { color: #1c1c1e; }
+/* One-colour app icons take the text's colour: dark too, or they are lost on the pale dock. */
+.cutie-dock.cutie-dock-pale #dash .dash-item-container .overview-icon StIcon { color: #1c1c1e; }
+.cutie-dock.cutie-dock-pale #dash .dash-item-container .app-grid-running-dot { background-color: #1c1c1e; }
+.cutie-dock.cutie-dock-pale #dash .dash-separator { background-color: rgba(0, 0, 0, 0.22); }

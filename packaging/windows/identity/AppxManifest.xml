@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  Copyright (C) 2026 zickrian
+
+  Cutie's identity package: a package with nothing in it but this manifest, whose files are Cutie's own folder (its
+  external location). Windows gives cutie.exe this package's identity, so Cutie may ask to read other apps'
+  notifications and the calendars, as an app from the Store may. Windows registers it only signed (an unsigned
+  package may not start a program), so its Publisher is the subject of the certificate Cutie's releases are signed
+  with: the release workflow writes that (CUTIE_PUBLISHER) and Cutie's version in, packs it (makeappx pack /nv) into
+  Cutie-identity.msix and signs it with cutie.exe; the setup puts it beside cutie.exe, and Cutie registers it as it
+  starts (docs/platforms.md). The Publisher here is a build's without a certificate, which only Developer Mode
+  registers (Add-AppxPackage -Register AppxManifest.xml -ExternalLocation <Cutie's folder>), for trying it out.
+
+  The pictures are Cutie's folder's (the setup puts Assets\ beside cutie.exe): Windows shows them in its privacy
+  settings, beside "Cutie".
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 uap10 rescap">
+  <Identity Name="mockifylab.Cutie" Publisher="CN=zickrian" Version="0.0.0.0" ProcessorArchitecture="neutral" />
+  <Properties>
+    <DisplayName>Cutie</DisplayName>
+    <PublisherDisplayName>zickrian</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
+  </Properties>
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Capabilities>
+    <uap:Capability Name="appointments" />
+    <uap3:Capability Name="userNotificationListener" />
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="unvirtualizedResources" />
+  </Capabilities>
+  <Applications>
+    <!-- cutie.exe as it is: a desktop program at medium integrity, not in a container (win32App). -->
+    <Application Id="Cutie" Executable="cutie.exe" uap10:TrustLevel="mediumIL" uap10:RuntimeBehavior="win32App">
+      <!-- Not listed among the apps: the setup's Start menu entry is Cutie's. -->
+      <uap:VisualElements AppListEntry="none" DisplayName="Cutie" Description="The island at the top of the screen" BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+    </Application>
+  </Applications>
+</Package>

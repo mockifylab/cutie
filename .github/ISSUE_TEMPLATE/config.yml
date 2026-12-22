@@ -1,0 +1,12 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/mockifylab/cutie/security/advisories/new
+    about: Please report security problems privately here, not in a public issue.
+  - name: Install and usage
+    url: https://github.com/mockifylab/cutie#install
+    about: The .deb, what it puts where, and how to ask the notch to show or open.
+
+  - name: The port's state, and what is left open
+    url: https://github.com/mockifylab/cutie/blob/main/docs/cutefish.md
+    about: What is verified, what has never been seen running, and what is still GNOME-coupled.

@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.cutefish.Cutie
+Exec=@BINDIR@/cutied
+SystemdService=cutied.service

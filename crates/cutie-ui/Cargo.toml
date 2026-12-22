@@ -1,0 +1,21 @@
+[package]
+name = "cutie-ui"
+description = "The Cutie notch's command: asks the shell panel to show, open or set its tab, and reports what is running"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "cutie-ui"
+path = "src/main.rs"
+
+[dependencies]
+cutie-core.workspace = true
+
+anyhow.workspace = true
+serde.workspace = true
+tokio.workspace = true
+zbus.workspace = true

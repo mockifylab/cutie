@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Cutie
+Comment=Show the Cutie notch when the Cutefish session starts
+Exec=cutie-ui --activate
+Icon=cutie
+Terminal=false
+Categories=Utility;
+OnlyShowIn=Cutefish;
+X-GNOME-Autostart-enabled=true
