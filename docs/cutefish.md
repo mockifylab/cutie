@@ -77,6 +77,10 @@ The tree there was rebranded along with the rest, so the parity assertion compar
   activation files, both desktop entries, Inter, the icon, and the docs under `/usr/share/doc/cutie`
 - the panel compiles and links into a real `cutefish-compositor` build (release tree, all 177 targets,
   no duplicate symbols in `cutefish::shell`)
+- `.github/workflows/build.yml` runs green on Debian 13 (Trixie): format, `clippy -D warnings`, the 519
+  tests, then `cutie_1.0.0_amd64.deb`, `cutie-1.0.0-source.tar.gz` and their `SHA256SUMS` as one artifact
+- the .deb's name is what `release::Platform::package` asks GitHub for, so a release published from CI
+  is the release `cutied` can find
 
 ## Not verified, and what that costs
 
@@ -89,6 +93,10 @@ The tree there was rebranded along with the rest, so the parity assertion compar
 - Hover-to-open is immediate and close-on-leave has no delay; the 600ms grace upstream's extension uses
   for crossing from the pill into the island is not implemented.
 - `StateChanged` is emitted, and `Tab`/`Mode`/`Daemon` are readable, but nothing subscribes to them yet.
+- The release half of `build.yml` has never run. v1.0.0 was published by hand from a development
+  machine with the same asset names, and `SHA256SUMS` was checked against those files only; the first
+  tag push is the first time `gh release create` reads a changelog section and attaches CI's own
+  artifacts.
 
 ## Still coupled to GNOME, in the daemon
 
